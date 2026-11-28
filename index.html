@@ -87,49 +87,52 @@ const SETTINGS = {
              groups without a species use images/<group>-xx-tree
    link    = only needed if the group's page breaks the usual pattern. Normally the page is worked out from the
              groups above it in the same domain, e.g. encyclopedia/omnisedia/xenotheria/minovenatoria
-   speciesPage = true when that species has its own page under the group's page           */
+   speciesPage = true when that species has its own page under the group's page
+   extant  = true when the group's line still lives on past its last branch today; its line then goes on a little
+             and ends in an arrow marked "Extant". When a branch sits right above it in the same column, the
+             line forks off to the side instead: left, or right with extantSide: "right"                     */
 const SITE = "https://sites.google.com/view/project-azur/";
 const GROUPS = [
   { name: "Protovidea",    rank: "Ancestor", domain: "Protovidea", meaning: "The first to see", start: 3800, col: 3,
     note: "The last universal common ancestor of all life on Azur.", link: SITE + "the-first-three-eons/primomundus" },
 
-  { name: "Heliosedia",    rank: "Domain",  domain: "Heliosedia", meaning: "Light-dwellers", start: 3700, parent: "Protovidea", side: "left", col: 1,
+  { name: "Heliosedia", extant: true,    rank: "Domain",  domain: "Heliosedia", meaning: "Light-dwellers", start: 3700, parent: "Protovidea", side: "left", col: 1,
     species: "Parvuscula heliopigmentum", speciesPage: true, note: "Simple single cells, named for their early life near the sunlit surface." },
-  { name: "Photophagia",   rank: "Kingdom", domain: "Heliosedia", meaning: "Light consumers", start: 2900, parent: "Heliosedia", side: "left", col: 0,
+  { name: "Photophagia", extant: true,   rank: "Kingdom", domain: "Heliosedia", meaning: "Light consumers", start: 2900, parent: "Heliosedia", side: "left", col: 0,
     species: "Photobulbia magnaoxygena", speciesPage: true, note: "The first true photosynthesizers. Their oxygen changed the planet." },
-  { name: "Meiophagia",    rank: "Kingdom", domain: "Heliosedia", meaning: "Lesser consumers", start: 2950, parent: "Heliosedia", side: "right", col: 2,
+  { name: "Meiophagia", extant: true,    rank: "Kingdom", domain: "Heliosedia", meaning: "Lesser consumers", start: 2950, parent: "Heliosedia", side: "right", col: 2,
     species: "Venatropha prima", speciesPage: true, note: "The first active predators, hunting other cells." },
 
-  { name: "Bathosedia",    rank: "Domain",  domain: "Bathosedia", meaning: "Deep-dwellers", start: 3700, parent: "Protovidea", side: "right", col: 5,
+  { name: "Bathosedia", extant: true,    rank: "Domain",  domain: "Bathosedia", meaning: "Deep-dwellers", start: 3700, parent: "Protovidea", side: "right", col: 5,
     species: "Thiovulcanus pusillus", speciesLink: SITE + "encyclopedia/bathosedia/thiovulcanus-p", note: "Simple single cells that live off chemical energy, often in extreme places." },
-  { name: "Sulfurphagia",  rank: "Kingdom", domain: "Bathosedia", meaning: "Sulfur consumers", start: 3200, parent: "Bathosedia", side: "left", col: 4,
+  { name: "Sulfurphagia", extant: true,  rank: "Kingdom", domain: "Bathosedia", meaning: "Sulfur consumers", start: 3200, parent: "Bathosedia", side: "left", col: 4,
     species: "Solfatarella purpurea", note: "Cells that get their energy from sulfur compounds." },
-  { name: "Methanophagia", rank: "Kingdom", domain: "Bathosedia", meaning: "Methane consumers", start: 3200, parent: "Bathosedia", side: "right", col: 6,
+  { name: "Methanophagia", extant: true, rank: "Kingdom", domain: "Bathosedia", meaning: "Methane consumers", start: 3200, parent: "Bathosedia", side: "right", col: 6,
     species: "Methanarcha simplex", speciesPage: true, note: "Cells that get their energy from methane." },
-  { name: "Nitrophagia",   rank: "Kingdom", domain: "Bathosedia", meaning: "Nitrogen consumers", start: 3200, parent: "Bathosedia", side: "right", col: 7.2,
+  { name: "Nitrophagia", extant: true,   rank: "Kingdom", domain: "Bathosedia", meaning: "Nitrogen consumers", start: 3200, parent: "Bathosedia", side: "right", col: 7.2,
     species: "Nitrophyx minor", speciesPage: true, note: "Cells that get their energy from nitrogen compounds such as ammonia." },
 
-  { name: "Omnisedia",     rank: "Domain",  domain: "Omnisedia", meaning: "All-dwellers", start: 2500, parent: "Meiophagia", side: "right", col: 2,
+  { name: "Omnisedia", extant: true,     rank: "Domain",  domain: "Omnisedia", meaning: "All-dwellers", start: 2500, parent: "Meiophagia", side: "right", col: 2,
     partner: "Sulfurphagia", partnerLabel: "Meiophagia-Sulfurphagia endosymbiosis",
     species: "Megalocyta vorax", speciesPage: true, note: "Complex cells with a nucleus. They began when a Meiophagian swallowed a Sulfurphagian that survived inside it." },
-  { name: "Xenotheria",    rank: "Kingdom", domain: "Omnisedia", meaning: "Alien beasts", start: 2300, parent: "Omnisedia", side: "right", col: 3,
+  { name: "Xenotheria", extant: true, extantSide: "right",    rank: "Kingdom", domain: "Omnisedia", meaning: "Alien beasts", start: 2300, parent: "Omnisedia", side: "right", col: 3,
     species: "Vorocyta coccinea", speciesPage: true, note: "Omnisedians that lost their silica rods. They get their food from other organisms." },
-  { name: "Minovenatoria", rank: "Clade",   domain: "Omnisedia", meaning: "Small hunters", start: 2200, parent: "Xenotheria", side: "right", col: 4.2,
+  { name: "Minovenatoria", extant: true, rank: "Clade",   domain: "Omnisedia", meaning: "Small hunters", start: 2200, parent: "Xenotheria", side: "right", col: 4.2,
     species: "Amorphothera velox", speciesPage: true, note: "Single-celled Xenotherians that move and feed using Minopods." },
-  { name: "Tychovora",     rank: "Clade",   domain: "Omnisedia", meaning: "Lucky eaters", start: 850, parent: "Xenotheria", side: "right", col: 3,
+  { name: "Tychovora", extant: true,     rank: "Clade",   domain: "Omnisedia", meaning: "Lucky eaters", start: 850, parent: "Xenotheria", side: "right", col: 3,
     species: "Tychoplax volvens", speciesPage: true, note: "The clade of all multicellular Xenotherians." },
-  { name: "Cyanostromia",  rank: "Kingdom", domain: "Omnisedia", meaning: "Blue mats", start: 2000, parent: "Omnisedia", side: "left", col: 2,
+  { name: "Cyanostromia", extant: true,  rank: "Kingdom", domain: "Omnisedia", meaning: "Blue mats", start: 2000, parent: "Omnisedia", side: "left", col: 2,
     partner: "Photophagia", partnerLabel: "Photophagia-Omnisedia endosymbiosis",
     species: "Octocyta marina", note: "Omnisedians that make their own food. They took in Photophagians, which became their azuroplasts.", speciesPage: true },
-  { name: "Aquasilvia",    rank: "Clade",   domain: "Omnisedia", meaning: "Water forests", start: 1000, parent: "Cyanostromia", side: "left", col: 2,
+  { name: "Aquasilvia", extant: true,    rank: "Clade",   domain: "Omnisedia", meaning: "Water forests", start: 1000, parent: "Cyanostromia", side: "left", col: 2,
     species: "Azurodictyon primigenium", speciesLink: SITE + "encyclopedia/omnisedia/cyanostromia/aquasilvia/azurodictyon", note: "Multicellular autotrophs with bodies of specialized cells. The first multicellular life on Azur." },
 
-  { name: "Necrosedia",    rank: "Domain",  domain: "Necrosedia", meaning: "Death-dwellers", start: 2500, parent: "Methanophagia", side: "right", col: 6,
+  { name: "Necrosedia", extant: true,    rank: "Domain",  domain: "Necrosedia", meaning: "Death-dwellers", start: 2500, parent: "Methanophagia", side: "right", col: 6,
     partner: "Meiophagia", partnerLabel: "Meiophagia-Methanophagia endosymbiosis",
     species: "Saprocyta primaeva", speciesPage: true, note: "Decomposers with a silicone coat. They began when small Meiophagians invaded a Methanophagian host." },
-  { name: "Psammothecia",  rank: "Clade",   domain: "Necrosedia", meaning: "Sand shells", start: 2000, parent: "Necrosedia", side: "right", col: 7,
+  { name: "Psammothecia", extant: true,  rank: "Clade",   domain: "Necrosedia", meaning: "Sand shells", start: 2000, parent: "Necrosedia", side: "right", col: 7,
     species: "Arenotheca gigantea", speciesPage: true, note: "Giant single cells that build shells from seafloor grains." },
-  { name: "Thanospeira",   rank: "Kingdom", domain: "Necrosedia", meaning: "Death spirals", start: 760, parent: "Necrosedia", side: "right", col: 6, note: "The first multicellular Necrosedians. They mostly stay in one place and feed on the dead." }
+  { name: "Thanospeira", extant: true,   rank: "Kingdom", domain: "Necrosedia", meaning: "Death spirals", start: 760, parent: "Necrosedia", side: "right", col: 6, note: "The first multicellular Necrosedians. They mostly stay in one place and feed on the dead." }
 ];
 
 /* ===== MARKERS: events on a lineage that are not new groups ===== */
@@ -349,12 +352,40 @@ function render(c, v) {
     if (n.stop != null) { c.beginPath(); c.moveTo(n.x, Y(n.start)); c.lineTo(n.x, Y(n.stop)); c.stroke(); }
     if (n.par && n.par.col !== n.col) { c.strokeStyle = col; c.beginPath(); c.moveTo(n.par.x, Y(n.start)); c.lineTo(n.x, Y(n.start)); c.stroke(); }
   });
+  /* extant lines: the group's own line goes on past its last branch and ends in an arrow and the word Extant */
+  const stubRects = [];
+  nodes.filter(n => n.extant).forEach(n => {
+    const col = lineFor(n), STUB = 44, blocked = n.kids.some(k => k.col === n.col);
+    const side = n.extantSide === "right" ? 1 : -1;
+    let x1, y1;
+    c.strokeStyle = col; c.lineWidth = lw(3.2); c.beginPath();
+    if (blocked) {
+      /* a branch sits right above: fork off to the side below its box */
+      const yb = Y(n.stop), yf = yb + 110;
+      x1 = n.x + side * 62; y1 = yb + 32;
+      c.moveTo(n.x, yf); c.bezierCurveTo(n.x, yf - 26, x1, yf - 20, x1, yf - 46); c.lineTo(x1, y1);
+    } else {
+      const ys = n.stop != null ? Y(n.stop) : Y(n.start) - DOT_R - 2;
+      x1 = n.x; y1 = ys - STUB; c.moveTo(x1, ys); c.lineTo(x1, y1);
+    }
+    c.stroke();
+    c.fillStyle = col; c.beginPath(); c.moveTo(x1, y1 - 11); c.lineTo(x1 - 7.5, y1 + 2); c.lineTo(x1 + 7.5, y1 + 2); c.closePath(); c.fill();
+    const goesTo = nodes.find(m => m.partnerNode === n && n.stop == null);
+    const outer = blocked ? side : (goesTo && goesTo.x > n.x ? -1 : 1), lx = x1 + outer * 11, ly = y1 - 3;
+    c.font = `italic 600 12px ${FONT}`; c.textBaseline = "middle"; c.textAlign = outer < 0 ? "right" : "left";
+    c.lineWidth = 4; c.strokeStyle = BG; c.strokeText("Extant", lx, ly);
+    c.fillStyle = "#3d4850"; c.fillText("Extant", lx, ly);
+    const tw = c.measureText("Extant").width;
+    stubRects.push({ x0: Math.min(x1 - 9, outer < 0 ? lx - tw : lx) - 4, x1: Math.max(x1 + 9, outer < 0 ? lx : lx + tw) + 4, y0: y1 - 16, y1: y1 + 6 });
+  });
   /* endosymbiosis partners: a dashed line from the partner's box to the new group */
   nodes.filter(n => n.partnerNode).forEach(n => {
     const p = n.partnerNode, x0 = p.x, y0 = Y(p.start) - DOT_R - 3, x1 = n.x, y1 = Y(n.start), dx = x1 - x0, dy = y0 - y1;
+    /* when the partner's own extant line rises straight from its dot, the dashed line leaves at more of a slant */
+    const slant = p.extant && p.stop == null, c1x = x0 + dx * (slant ? 0.3 : 0.15), c1y = y0 - dy * (slant ? 0.2 : 0.55);
     c.save(); c.strokeStyle = lineFor(p); c.lineWidth = lw(2.4); c.setLineDash([7, 6]);
-    c.beginPath(); c.moveTo(x0, y0); c.bezierCurveTo(x0 + dx * 0.15, y0 - dy * 0.55, x1 - dx * 0.55, y1, x1 - Math.sign(dx) * (DOT_R + 2), y1); c.stroke(); c.restore();
-    n.curve = [x0, y0, x0 + dx * 0.15, y0 - dy * 0.55, x1 - dx * 0.55, y1, x1, y1];
+    c.beginPath(); c.moveTo(x0, y0); c.bezierCurveTo(c1x, c1y, x1 - dx * 0.55, y1, x1 - Math.sign(dx) * (DOT_R + 2), y1); c.stroke(); c.restore();
+    n.curve = [x0, y0, c1x, c1y, x1 - dx * 0.55, y1, x1, y1];
   });
   /* markers */
   nodes.forEach(n => n.marks.forEach(m => {
@@ -367,7 +398,7 @@ function render(c, v) {
   }));
   /* partner labels: placed along the dashed line where they do not cover a group or another label */
   const blocks = nodes.map(n => ({ x0: n.x - Math.max(BOX_W, IMG_W) / 2 - 4, x1: n.x + Math.max(BOX_W, IMG_W) / 2 + 4, y0: Y(n.start) - 8, y1: Y(n.start) + BLOCK_H + 4 }));
-  const placed = [];
+  const placed = [...stubRects];
   const hits = (r, list) => list.some(b => r.x0 < b.x1 && r.x1 > b.x0 && r.y0 < b.y1 && r.y1 > b.y0);
   c.font = `italic 600 12px ${FONT}`; c.textAlign = "center"; c.textBaseline = "middle";
   nodes.filter(n => n.curve).forEach(n => {
