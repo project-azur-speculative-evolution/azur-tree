@@ -50,7 +50,6 @@
     <button id="fit" title="Show the whole tree"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
     <button id="full" title="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/><path d="M4 4l6 6M20 4l-6 6M4 20l6-6M20 20l-6-6"/></svg></button>
     <button id="key" title="Show or hide the legend"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="4" y="5" width="5" height="4" rx="1"/><rect x="4" y="15" width="5" height="4" rx="1"/><path d="M12 7h8M12 17h8"/></svg></button>
-    <button id="png" title="Save as image (PNG)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button>
   </div>
   <div class="hint" id="hint">Drag to move &middot; scroll or pinch to zoom &middot; click a group for details</div>
   <div id="card" hidden></div>
@@ -74,7 +73,7 @@ const SETTINGS = {
   SHOW: params.get("show") ? params.get("show").split(",").map(x => x.trim()).filter(Boolean) : "all",
   FROM: params.get("from") ? +params.get("from") : null,
   UNTIL: params.get("until") ? +params.get("until") : 740,
-  SCALE: 1,                    // pixels per million years at 100% zoom
+  SCALE: params.get("scale") ? +params.get("scale") : 1,   // overall size of the time axis (1 = normal; smaller only for picture exports)
   IMAGE_PATH: "images/",       // pictures live in the images folder next to this file
   LEGEND: params.get("legend") !== "0"
 };
@@ -90,7 +89,19 @@ const SETTINGS = {
    speciesPage = true when that species has its own page under the group's page
    extant  = true when the group's line still lives on past its last branch today; its line then goes on a little
              and ends in an arrow marked "Extant". When a branch sits right above it in the same column, the
-             line forks off to the side instead: left, or right with extantSide: "right"                     */
+             line forks off to the side instead: left, or right with extantSide: "right"
+   endsAt  = when the group's own line dies out (its early members); the line ends there in a "†" and no arrow
+   fadeFrom = when that line starts to fade out, showing its decline (used with endsAt)
+   livesOn = true when the group is still alive where the tree ends but is not extant today; its line runs on
+   branchAt = when the lineage split off, if that was before the group's defining trait appeared (its "stem");
+             the branch then leaves the parent at branchAt and climbs beside the box to the group's start  */
+
+/* ===== TIME SCALE =====
+   Pixels per million years. Older than 900 million years: 1. From 900 million years ago (the Late Protogene)
+   on, life changes faster, so the tree gets 20 times more room; the change is marked on the tree.
+   More steps can be added, e.g. { from: 66, px: 40 } for 40 pixels per million years in the last 66 million. */
+const TIME_STEPS = [{ from: 900, px: 20 }];
+const BASE_PX = 1;
 const SITE = "https://sites.google.com/view/project-azur/";
 const GROUPS = [
   { name: "Protovidea",    rank: "Ancestor", domain: "Protovidea", meaning: "The first to see", start: 3800, col: 3,
@@ -119,8 +130,16 @@ const GROUPS = [
     species: "Vorocyta coccinea", speciesPage: true, note: "Omnisedians that lost their silica rods. They get their food from other organisms." },
   { name: "Minovenatoria", extant: true, rank: "Clade",   domain: "Omnisedia", meaning: "Small hunters", start: 2200, parent: "Xenotheria", side: "right", col: 4.2,
     species: "Amorphothera velox", speciesPage: true, note: "Single-celled Xenotherians that move and feed using Minopods." },
-  { name: "Tychovora", extant: true,     rank: "Clade",   domain: "Omnisedia", meaning: "Lucky eaters", start: 850, parent: "Xenotheria", side: "right", col: 3,
+  { name: "Tychovora", endsAt: 800, fadeFrom: 830, rank: "Clade",   domain: "Omnisedia", meaning: "Lucky eaters", start: 850, parent: "Xenotheria", side: "right", col: 3,
     species: "Tychoplax volvens", speciesPage: true, note: "The clade of all multicellular Xenotherians." },
+  { name: "Calycomorpha", livesOn: true, rank: "Clade",   domain: "Omnisedia", meaning: "Cup-bodies", start: 830, parent: "Tychovora", side: "left", col: 1,
+    note: "Sponge-like Tychovorans with no symmetry. Their cup- or vase-shaped bodies filter food from the water." },
+  { name: "Fractamorpha", endsAt: 750, fadeFrom: 790, branchAt: 805, rank: "Clade", domain: "Omnisedia", meaning: "Fractal-bodies", start: 800, parent: "Tychovora", side: "left", col: 2,
+    note: "Tychovorans with fractal bodies." },
+  { name: "Cyclomorpha", extant: true,   rank: "Clade",   domain: "Omnisedia", meaning: "Circle-bodies", start: 810, parent: "Tychovora", side: "right", col: 4,
+    note: "Tychovorans that began with radial symmetry. All Zygomerans descend from them." },
+  { name: "Spiramorpha", extant: true, branchAt: 802, rank: "Clade", domain: "Omnisedia", meaning: "Spiral-bodies", start: 790, parent: "Tychovora", side: "right", col: 5,
+    note: "Tychovorans whose bodies grow in a spiral." },
   { name: "Cyanostromia", extant: true,  rank: "Kingdom", domain: "Omnisedia", meaning: "Blue mats", start: 2000, parent: "Omnisedia", side: "left", col: 2,
     partner: "Photophagia", partnerLabel: "Photophagia-Omnisedia endosymbiosis",
     species: "Octocyta marina", note: "Omnisedians that make their own food. They took in Photophagians, which became their azuroplasts.", speciesPage: true },
@@ -240,17 +259,28 @@ nodes.forEach(n => {
   if (!n.link) n.link = SITE + "encyclopedia/" + pagePath(n);
   if (n.species && n.speciesPage) n.speciesLink = n.link + "/" + slug(n.species);
 });
-/* a line only leads to what the group evolved into: its youngest branch, or a marker such as the first animals */
-nodes.forEach(n => {
-  const tops = n.kids.map(k => k.col === n.col ? (k.start + (BLOCK_H + 2) / S.SCALE) : k.start).concat(n.marks.map(m => m.time));
-  n.stop = tops.length ? Math.min(...tops) : null;
-});
+/* time -> pixels: the time axis is stretched where TIME_STEPS say so */
+const SEGS = (() => {
+  const st = [...TIME_STEPS].sort((a, b) => a.from - b.from), segs = []; let t0 = 0;
+  st.forEach(x => { segs.push({ t0, t1: x.from, px: x.px }); t0 = x.from; });
+  segs.push({ t0, t1: Infinity, px: BASE_PX });
+  return segs;
+})();
+function P(t) { if (t <= 0) return t * SEGS[0].px; let p = 0; for (const g of SEGS) { if (t <= g.t0) break; p += (Math.min(t, g.t1) - g.t0) * g.px; } return p; }
+function T(p) { if (p <= 0) return p / SEGS[0].px; for (const g of SEGS) { const len = (g.t1 - g.t0) * g.px; if (p <= len) return g.t0 + p / g.px; p -= len; } return Infinity; }
 const oldest = Math.max(...nodes.map(n => n.start));
-const T_TOP = UNTIL - 50 / S.SCALE;
-const T_BOTTOM = S.FROM || (oldest + (BLOCK_H + 34) / S.SCALE);
+const TOP_PX = P(UNTIL) * S.SCALE - 50;
+const BOTTOM_PX = S.FROM ? P(S.FROM) * S.SCALE : P(oldest) * S.SCALE + BLOCK_H + 34;
 const WORLD_W = PAD_X * 2 + nCols * COL_W;
-const WORLD_H = (T_BOTTOM - T_TOP) * S.SCALE;
-const Y = t => (t - T_TOP) * S.SCALE;
+const WORLD_H = BOTTOM_PX - TOP_PX;
+const Y = t => P(t) * S.SCALE - TOP_PX;
+const tAt = y => T((y + TOP_PX) / S.SCALE);
+const T_TOP = tAt(0), T_BOTTOM = tAt(WORLD_H);
+/* a line only leads to what the group evolved into: its youngest branch, or a marker */
+nodes.forEach(n => {
+  const tops = n.kids.map(k => k.col === n.col ? Y(k.start) + BLOCK_H + 2 : Y(k.branchAt || k.start)).concat(n.marks.map(m => Y(m.time)));
+  n.stopY = tops.length ? Math.min(...tops) : null;
+});
 
 /* ===== IMAGES ===== */
 const imgs = {};
@@ -343,14 +373,43 @@ function render(c, v) {
     c.save(); c.strokeStyle = hexA("#5fb3dc", 0.9); c.lineWidth = lw(2); c.setLineDash([10, 7]);
     c.beginPath(); c.moveTo(wx0, Y(740)); c.lineTo(wx1, Y(740)); c.stroke(); c.restore();
   }
+  TIME_STEPS.forEach(st => {
+    const y = Y(st.from); if (y <= 0 || y >= WORLD_H) return;
+    c.save(); c.strokeStyle = "rgba(60,72,80,0.55)"; c.lineWidth = lw(1.5); c.setLineDash([3, 6]);
+    c.beginPath(); c.moveTo(wx0, y); c.lineTo(wx1, y); c.stroke(); c.restore();
+  });
 
   /* lines and branch connectors */
   c.lineCap = "round"; c.lineJoin = "round";
   nodes.forEach(n => {
     const col = lineFor(n);
     c.strokeStyle = col; c.lineWidth = lw(3.2);
-    if (n.stop != null) { c.beginPath(); c.moveTo(n.x, Y(n.start)); c.lineTo(n.x, Y(n.stop)); c.stroke(); }
-    if (n.par && n.par.col !== n.col) { c.strokeStyle = col; c.beginPath(); c.moveTo(n.par.x, Y(n.start)); c.lineTo(n.x, Y(n.start)); c.stroke(); }
+    const endY = n.endsAt != null ? Y(n.endsAt) : (n.livesOn ? 0 : null);
+    if (endY != null) {
+      /* the group's own line runs on to where it dies out (or past the top), fading as it declines */
+      const fy = n.fadeFrom != null ? Math.min(Y(n.start), Math.max(endY, Y(n.fadeFrom))) : endY;
+      c.beginPath(); c.moveTo(n.x, Y(n.start)); c.lineTo(n.x, fy); c.stroke();
+      if (fy > endY) {
+        const g = c.createLinearGradient(0, fy, 0, endY); g.addColorStop(0, hexA(col, 1)); g.addColorStop(1, hexA(col, 0.12));
+        c.strokeStyle = g; c.beginPath(); c.moveTo(n.x, fy); c.lineTo(n.x, endY); c.stroke(); c.strokeStyle = col;
+      }
+    } else if (n.stopY != null) { c.beginPath(); c.moveTo(n.x, Y(n.start)); c.lineTo(n.x, n.stopY); c.stroke(); }
+    if (n.par && n.par.col !== n.col) {
+      c.strokeStyle = col; c.beginPath();
+      if (n.branchAt) {
+        /* the stem: splits off at branchAt and climbs beside the box to the group's start */
+        const yb = Y(n.branchAt), ys = Y(n.start), dir = Math.sign(n.x - n.par.x), xs = n.x - dir * (BOX_W / 2 + 12);
+        c.moveTo(n.par.x, yb); c.lineTo(xs, yb); c.lineTo(xs, ys); c.lineTo(n.x, ys);
+      } else { c.moveTo(n.par.x, Y(n.start)); c.lineTo(n.x, Y(n.start)); }
+      c.stroke();
+    }
+  });
+  /* lines that die out end in a dagger */
+  nodes.filter(n => n.endsAt != null).forEach(n => {
+    const y = Y(n.endsAt), col = lineFor(n);
+    c.font = `700 22px ${FONT}`; c.textAlign = "center"; c.textBaseline = "bottom";
+    c.lineWidth = 4; c.strokeStyle = BG; c.strokeText("\u2020", n.x, y + 4);
+    c.fillStyle = col; c.fillText("\u2020", n.x, y + 4);
   });
   /* extant lines: the group's own line goes on past its last branch and ends in an arrow and the word Extant */
   const stubRects = [];
@@ -361,16 +420,16 @@ function render(c, v) {
     c.strokeStyle = col; c.lineWidth = lw(3.2); c.beginPath();
     if (blocked) {
       /* a branch sits right above: fork off to the side below its box */
-      const yb = Y(n.stop), yf = yb + 110;
+      const yb = n.stopY, yf = yb + 110;
       x1 = n.x + side * 62; y1 = yb + 32;
       c.moveTo(n.x, yf); c.bezierCurveTo(n.x, yf - 26, x1, yf - 20, x1, yf - 46); c.lineTo(x1, y1);
     } else {
-      const ys = n.stop != null ? Y(n.stop) : Y(n.start) - DOT_R - 2;
+      const ys = n.stopY != null ? n.stopY : Y(n.start) - DOT_R - 2;
       x1 = n.x; y1 = ys - STUB; c.moveTo(x1, ys); c.lineTo(x1, y1);
     }
     c.stroke();
     c.fillStyle = col; c.beginPath(); c.moveTo(x1, y1 - 11); c.lineTo(x1 - 7.5, y1 + 2); c.lineTo(x1 + 7.5, y1 + 2); c.closePath(); c.fill();
-    const goesTo = nodes.find(m => m.partnerNode === n && n.stop == null);
+    const goesTo = nodes.find(m => m.partnerNode === n && n.stopY == null);
     const outer = blocked ? side : (goesTo && goesTo.x > n.x ? -1 : 1), lx = x1 + outer * 11, ly = y1 - 3;
     c.font = `italic 600 12px ${FONT}`; c.textBaseline = "middle"; c.textAlign = outer < 0 ? "right" : "left";
     c.lineWidth = 4; c.strokeStyle = BG; c.strokeText("Extant", lx, ly);
@@ -382,7 +441,7 @@ function render(c, v) {
   nodes.filter(n => n.partnerNode).forEach(n => {
     const p = n.partnerNode, x0 = p.x, y0 = Y(p.start) - DOT_R - 3, x1 = n.x, y1 = Y(n.start), dx = x1 - x0, dy = y0 - y1;
     /* when the partner's own extant line rises straight from its dot, the dashed line leaves at more of a slant */
-    const slant = p.extant && p.stop == null, c1x = x0 + dx * (slant ? 0.3 : 0.15), c1y = y0 - dy * (slant ? 0.2 : 0.55);
+    const slant = p.extant && p.stopY == null, c1x = x0 + dx * (slant ? 0.3 : 0.15), c1y = y0 - dy * (slant ? 0.2 : 0.55);
     c.save(); c.strokeStyle = lineFor(p); c.lineWidth = lw(2.4); c.setLineDash([7, 6]);
     c.beginPath(); c.moveTo(x0, y0); c.bezierCurveTo(c1x, c1y, x1 - dx * 0.55, y1, x1 - Math.sign(dx) * (DOT_R + 2), y1); c.stroke(); c.restore();
     n.curve = [x0, y0, c1x, c1y, x1 - dx * 0.55, y1, x1, y1];
@@ -472,9 +531,17 @@ function render(c, v) {
       c.fillStyle = "#3b88b3"; c.fillText(txt, nameX, y - 5);
     }
   }
+  TIME_STEPS.forEach(st => {
+    const y = sy(st.from); if (y < 30 || y > H - 10) return;
+    const below = SEGS.find(g => g.t0 === st.from), k = Math.round(st.px / (below ? below.px : BASE_PX));
+    c.font = `600 ${v.narrow ? 11 : 12}px ${FONT}`; c.textBaseline = "bottom"; c.textAlign = "left";
+    const txt = v.narrow ? `Time scale \u00d7${k} above this line` : `${fmtTime(st.from)} years ago: the time scale changes. Above this line, each million years gets ${k} times more room.`;
+    c.lineWidth = 4; c.strokeStyle = BG; c.strokeText(txt, nameX, y - 5);
+    c.fillStyle = "#4b5660"; c.fillText(txt, nameX, y - 5);
+  });
   if (!v.exporting) {
     /* which eon and era is in the middle of the screen */
-    const tMid = Math.min(T_BOTTOM, Math.max(T_TOP, T_TOP + ((H / 2 - ty) / zoom) / S.SCALE));
+    const tMid = Math.min(T_BOTTOM, Math.max(T_TOP, tAt((H / 2 - ty) / zoom)));
     const eon = EONS.find(e => tMid <= e.start && tMid > e.end), era = ERAS.find(e => tMid <= e.start && tMid > e.end);
     if (eon) {
       const txt = (era || eon).name.toUpperCase();
@@ -499,14 +566,27 @@ function render(c, v) {
   EONS.forEach(e => bar(e.start, e.end, xEon, 6, e.color));
   ERAS.forEach(e => bar(e.start, e.end, xEra, 9, e.color));
   ICE_AGES.forEach(e => bar(e.start, e.end, xIce, 6, ICE_COLOR, ICE_EDGE));
-  const pxPerMy = S.SCALE * zoom;
-  const step = [25, 50, 100, 250, 500, 1000].find(s => s * pxPerMy >= (v.narrow ? 34 : 30)) || 1000;
   c.font = `${v.narrow ? 10.5 : 11.5}px ${FONT}`; c.textAlign = "right"; c.textBaseline = "middle";
-  for (let t = Math.ceil(T_TOP / step) * step; t <= T_BOTTOM; t += step) {
-    const y = sy(t); if (y < 28 || y > H - 4) continue;
-    c.fillStyle = "#6b7780"; c.fillRect(xTick, y - 1, 8, 2);
-    c.fillStyle = "#4f5b63"; c.fillText(fmtTime(t), xLbl, y);
-  }
+  SEGS.forEach(g => {
+    const pxPerMy = g.px * S.SCALE * zoom;
+    const step = [1, 2, 5, 10, 25, 50, 100, 250, 500, 1000].find(s => s * pxPerMy >= (v.narrow ? 34 : 30)) || 1000;
+    const a = Math.max(0, T_TOP, g.t0), b = Math.min(T_BOTTOM, g.t1);
+    for (let t = Math.ceil(a / step) * step; t <= b && t < g.t1; t += step) {
+      const y = sy(t); if (y < 28 || y > H - 4) continue;
+      c.fillStyle = "#6b7780"; c.fillRect(xTick, y - 1, 8, 2);
+      c.fillStyle = "#4f5b63"; c.fillText(fmtTime(t), xLbl, y);
+    }
+  });
+  TIME_STEPS.forEach(st => {
+    const y = sy(st.from); if (y < 28 || y > H - 4) return;
+    const below = SEGS.find(g => g.t0 === st.from), k = Math.round(st.px / (below ? below.px : BASE_PX));
+    c.fillStyle = "#3d4850"; c.fillRect(xTick - 2, y - 1, aw - xTick + 1, 2);
+    const lbl = "\u00d7" + k; c.font = `700 ${v.narrow ? 10 : 11}px ${FONT}`;
+    const w = c.measureText(lbl).width + 10, bx = aw - w - 3;
+    c.fillStyle = "#ffffff"; c.strokeStyle = "#3d4850"; c.lineWidth = 1; roundRect(c, bx, y - 9, w, 18, 9); c.fill(); c.stroke();
+    c.fillStyle = "#3d4850"; c.textAlign = "center"; c.fillText(lbl, bx + w / 2, y + 0.5);
+    c.textAlign = "right"; c.font = `${v.narrow ? 10.5 : 11.5}px ${FONT}`;
+  });
   c.fillStyle = BG; c.fillRect(0, 0, aw - 1, 24);
   c.font = `600 ${v.narrow ? 10 : 11}px ${FONT}`; c.fillStyle = "#33414c"; c.textAlign = "left"; c.textBaseline = "middle";
   c.fillText("YEARS AGO", 8, 13);
@@ -521,8 +601,9 @@ function render(c, v) {
     if (nodes.some(n => n.rank === "Clade")) rows.push({ sw: [tint("#7f8a94", 0.5)], label: "Clades: lighter shade" });
     const hasPartner = nodes.some(n => n.partnerNode);
     if (hasPartner) rows.push({ dash: true, label: "Endosymbiosis" });
+    if (nodes.some(n => n.endsAt != null)) rows.push({ cross: true, label: "Line dies out" });
     c.font = `${v.narrow ? 10.5 : 12}px ${FONT}`; c.textAlign = "left"; c.textBaseline = "middle";
-    const swW = r => r.dash ? 22 : (r.sw.length === 1 ? 22 : r.sw.length * 10 + (r.sw.length - 1) * 2);
+    const swW = r => (r.dash || r.cross) ? 22 : (r.sw.length === 1 ? 22 : r.sw.length * 10 + (r.sw.length - 1) * 2);
     const sx = Math.max(...rows.map(swW)) + 18;
     const rh = v.narrow ? 16 : 20, lwid = 10 + sx + Math.max(...rows.map(r => c.measureText(r.label).width)) + 12;
     const lh = 12 + rows.length * rh, lx = W - lwid - 10, ly = H - lh - (v.exporting ? 10 : 44);
@@ -530,7 +611,10 @@ function render(c, v) {
     roundRect(c, lx, ly, lwid, lh, 8); c.fill(); c.stroke();
     rows.forEach((r, i) => {
       const yy = ly + 6 + rh / 2 + i * rh;
-      if (r.dash) {
+      if (r.cross) {
+        c.save(); c.font = `700 16px ${FONT}`; c.textAlign = "center"; c.fillStyle = "#5b6670"; c.fillText("\u2020", lx + 21, yy + 1); c.restore();
+        c.font = `${v.narrow ? 10.5 : 12}px ${FONT}`; c.textAlign = "left";
+      } else if (r.dash) {
         c.save(); c.setLineDash([4, 3]); c.strokeStyle = "#5b6670"; c.lineWidth = 2;
         c.beginPath(); c.moveTo(lx + 10, yy); c.lineTo(lx + 32, yy); c.stroke(); c.restore();
       } else if (r.sw.length === 1) {
@@ -617,9 +701,9 @@ function clickAt(sx, sy) {
   card.querySelector(".close").onclick = () => card.hidden = true;
 }
 
-/* save as PNG */
+/* picture export for mini-trees (no button on the page; called from Claude's export script) */
 const shot = document.getElementById("shot");
-document.getElementById("png").onclick = () => {
+window.azurExport = () => {
   const aw = 118, ew = aw + WORLD_W, eh = WORLD_H + 40;
   const s = Math.min(2, Math.sqrt(16e6 / (ew * eh)));
   const off = document.createElement("canvas"); off.width = Math.round(ew * s); off.height = Math.round(eh * s);
