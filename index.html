@@ -99,14 +99,14 @@ const SETTINGS = {
              the branch then leaves the parent at branchAt and climbs beside the box to the group's start  */
 
 /* ===== TIME SCALE =====
-   Pixels per million years. Older than 900 million years: 1. From 900 million years ago (the Late Protogene)
+   Pixels per million years. Older than 850 million years: 1. From 850 million years ago (the Late Protogene)
    on, life changes faster, so the tree gets 20 times more room; the change is marked on the tree.
    More steps can be added, e.g. { from: 66, px: 40 } for 40 pixels per million years in the last 66 million. */
-const TIME_STEPS = [{ from: 900, px: 20 }];
+const TIME_STEPS = [{ from: 850, px: 20 }];
 const BASE_PX = 1;
 const SITE = "https://sites.google.com/view/project-azur/";
 const GROUPS = [
-  { name: "Protovidea",    rank: "Ancestor", domain: "Protovidea", meaning: "The first to see", start: 3800, col: 3,
+  { name: "Protovidea",    rank: "Ancestor", domain: "Protovidea", meaning: "The first to see", start: 3800, col: 4,
     note: "The last universal common ancestor of all life on Azur.", link: SITE + "the-first-three-eons/primomundus" },
 
   { name: "Heliosedia", extant: true,    rank: "Domain",  domain: "Heliosedia", meaning: "Light-dwellers", start: 3700, parent: "Protovidea", side: "left", col: 1,
@@ -116,31 +116,31 @@ const GROUPS = [
   { name: "Meiophagia", extant: true,    rank: "Kingdom", domain: "Heliosedia", meaning: "Lesser consumers", start: 2950, parent: "Heliosedia", side: "right", col: 2,
     species: "Venatropha prima", speciesPage: true, note: "The first active predators, hunting other cells." },
 
-  { name: "Bathosedia", extant: true,    rank: "Domain",  domain: "Bathosedia", meaning: "Deep-dwellers", start: 3700, parent: "Protovidea", side: "right", col: 5,
+  { name: "Bathosedia", extant: true,    rank: "Domain",  domain: "Bathosedia", meaning: "Deep-dwellers", start: 3700, parent: "Protovidea", side: "right", col: 7,
     species: "Thiovulcanus pusillus", speciesLink: SITE + "encyclopedia/bathosedia/thiovulcanus-p", note: "Simple single cells that live off chemical energy, often in extreme places." },
-  { name: "Sulfurphagia", extant: true,  rank: "Kingdom", domain: "Bathosedia", meaning: "Sulfur consumers", start: 3200, parent: "Bathosedia", side: "left", col: 4,
+  { name: "Sulfurphagia", extant: true,  rank: "Kingdom", domain: "Bathosedia", meaning: "Sulfur consumers", start: 3200, parent: "Bathosedia", side: "left", col: 6,
     species: "Solfatarella purpurea", note: "Cells that get their energy from sulfur compounds." },
-  { name: "Methanophagia", extant: true, rank: "Kingdom", domain: "Bathosedia", meaning: "Methane consumers", start: 3200, parent: "Bathosedia", side: "right", col: 7,
+  { name: "Methanophagia", extant: true, rank: "Kingdom", domain: "Bathosedia", meaning: "Methane consumers", start: 3200, parent: "Bathosedia", side: "right", col: 9,
     species: "Methanarcha simplex", speciesPage: true, note: "Cells that get their energy from methane." },
-  { name: "Nitrophagia", extant: true,   rank: "Kingdom", domain: "Bathosedia", meaning: "Nitrogen consumers", start: 3200, parent: "Bathosedia", side: "right", col: 8.2,
+  { name: "Nitrophagia", extant: true,   rank: "Kingdom", domain: "Bathosedia", meaning: "Nitrogen consumers", start: 3200, parent: "Bathosedia", side: "right", col: 10.2,
     species: "Nitrophyx minor", speciesPage: true, note: "Cells that get their energy from nitrogen compounds such as ammonia." },
 
   { name: "Omnisedia", extant: true,     rank: "Domain",  domain: "Omnisedia", meaning: "All-dwellers", start: 2500, parent: "Meiophagia", side: "right", col: 2,
     partner: "Sulfurphagia", partnerLabel: "Meiophagia-Sulfurphagia endosymbiosis",
     species: "Megalocyta vorax", speciesPage: true, note: "Complex cells with a nucleus. They began when a Meiophagian swallowed a Sulfurphagian that survived inside it." },
-  { name: "Xenotheria", extant: true, extantSide: "right",    rank: "Kingdom", domain: "Omnisedia", meaning: "Alien beasts", start: 2300, parent: "Omnisedia", side: "right", col: 3,
+  { name: "Xenotheria", extant: true, extantSide: "right",    rank: "Kingdom", domain: "Omnisedia", meaning: "Alien beasts", start: 2300, parent: "Omnisedia", side: "right", col: 5,
     species: "Vorocyta coccinea", speciesPage: true, note: "Omnisedians that lost their silica rods. They get their food from other organisms." },
-  { name: "Minovenatoria", extant: true, rank: "Clade",   domain: "Omnisedia", meaning: "Small hunters", start: 2200, parent: "Xenotheria", side: "right", col: 4.2,
+  { name: "Minovenatoria", extant: true, rank: "Clade",   domain: "Omnisedia", meaning: "Small hunters", start: 2200, parent: "Xenotheria", side: "right", col: 6.2,
     species: "Amorphothera velox", speciesPage: true, note: "Single-celled Xenotherians that move and feed using Minopods." },
-  { name: "Tychovora", endsAt: 800, fadeFrom: 830, rank: "Clade",   domain: "Omnisedia", meaning: "Lucky eaters", start: 850, parent: "Xenotheria", side: "right", col: 3,
+  { name: "Tychovora", endsAt: 800, fadeFrom: 830, rank: "Clade",   domain: "Omnisedia", meaning: "Lucky eaters", start: 850, parent: "Xenotheria", side: "right", col: 5,
     species: "Tychoplax volvens", speciesPage: true, note: "The clade of all multicellular Xenotherians." },
-  { name: "Calycomorpha", livesOn: true, rank: "Clade",   domain: "Omnisedia", meaning: "Cup-bodies", start: 830, parent: "Tychovora", side: "right", col: 6,
+  { name: "Calycomorpha", livesOn: true, rank: "Clade",   domain: "Omnisedia", meaning: "Cup-bodies", start: 830, parent: "Tychovora", side: "right", col: 8,
     species: "Eremosolen munitus", note: "Sponge-like Tychovorans with no symmetry. Their cup- or vase-shaped bodies filter food from the water." },
-  { name: "Fractamorpha", endsAt: 750, fadeFrom: 790, branchAt: 805, rank: "Clade", domain: "Omnisedia", meaning: "Fractal-bodies", start: 800, parent: "Tychovora", side: "left", col: 2,
+  { name: "Fractamorpha", endsAt: 750, fadeFrom: 790, branchAt: 805, rank: "Clade", domain: "Omnisedia", meaning: "Fractal-bodies", start: 800, parent: "Tychovora", side: "left", col: 4,
     note: "Tychovorans with fractal bodies." },
-  { name: "Cyclomorpha", extant: true,   rank: "Clade",   domain: "Omnisedia", meaning: "Circle-bodies", start: 810, parent: "Tychovora", side: "right", col: 4,
+  { name: "Cyclomorpha", extant: true,   rank: "Clade",   domain: "Omnisedia", meaning: "Circle-bodies", start: 810, parent: "Tychovora", side: "right", col: 6,
     note: "Tychovorans that began with radial symmetry. All Zygomerans descend from them." },
-  { name: "Spiramorpha", extant: true, branchAt: 802, rank: "Clade", domain: "Omnisedia", meaning: "Spiral-bodies", start: 790, parent: "Tychovora", side: "right", col: 5,
+  { name: "Spiramorpha", extant: true, branchAt: 802, rank: "Clade", domain: "Omnisedia", meaning: "Spiral-bodies", start: 790, parent: "Tychovora", side: "right", col: 7,
     note: "Tychovorans whose bodies grow in a spiral." },
   { name: "Cyanostromia", extant: true,  rank: "Kingdom", domain: "Omnisedia", meaning: "Blue mats", start: 2000, parent: "Omnisedia", side: "left", col: 2,
     partner: "Photophagia", partnerLabel: "Photophagia-Omnisedia endosymbiosis",
@@ -149,15 +149,15 @@ const GROUPS = [
     species: "Azurodictyon primigenium", speciesLink: SITE + "encyclopedia/omnisedia/cyanostromia/aquasilvia/azurodictyon", note: "Multicellular autotrophs with bodies of specialized cells. The first multicellular life on Azur." },
   { name: "Pontocladia", livesOn: true,  rank: "Clade",   domain: "Omnisedia", meaning: "Sea branches", start: 840, parent: "Aquasilvia", side: "left", col: 1,
     species: "Thalassopyrgus solus", note: "Aquasilvians with few, very thick filaments, like thick branches." },
-  { name: "Synhylia", livesOn: true,     rank: "Clade",   domain: "Omnisedia", meaning: "Shared forests", start: 835, parent: "Aquasilvia", side: "left", col: 0,
+  { name: "Synhylia", livesOn: true,     rank: "Clade",   domain: "Omnisedia", meaning: "Shared forests", start: 835, parent: "Aquasilvia", side: "right", col: 3,
     species: "Cyanolochmia communis", note: "Aquasilvians with many long, thin filaments that grow in dense stands, the true water forests. Some fuse their bases with their neighbors." },
 
-  { name: "Necrosedia", extant: true,    rank: "Domain",  domain: "Necrosedia", meaning: "Death-dwellers", start: 2500, parent: "Methanophagia", side: "right", col: 7,
+  { name: "Necrosedia", extant: true,    rank: "Domain",  domain: "Necrosedia", meaning: "Death-dwellers", start: 2500, parent: "Methanophagia", side: "right", col: 9,
     partner: "Meiophagia", partnerLabel: "Meiophagia-Methanophagia endosymbiosis",
     species: "Saprocyta primaeva", speciesPage: true, note: "Decomposers with a silicone coat. They began when small Meiophagians invaded a Methanophagian host." },
-  { name: "Psammothecia", extant: true,  rank: "Clade",   domain: "Necrosedia", meaning: "Sand shells", start: 2000, parent: "Necrosedia", side: "right", col: 8,
+  { name: "Psammothecia", extant: true,  rank: "Clade",   domain: "Necrosedia", meaning: "Sand shells", start: 2000, parent: "Necrosedia", side: "right", col: 10,
     species: "Arenotheca gigantea", speciesPage: true, note: "Giant single cells that build shells from seafloor grains." },
-  { name: "Thanospeira", extant: true,   rank: "Kingdom", domain: "Necrosedia", meaning: "Death spirals", start: 760, parent: "Necrosedia", side: "right", col: 7, note: "The first multicellular Necrosedians. They mostly stay in one place and feed on the dead." }
+  { name: "Thanospeira", extant: true,   rank: "Kingdom", domain: "Necrosedia", meaning: "Death spirals", start: 760, parent: "Necrosedia", side: "right", col: 9, note: "The first multicellular Necrosedians. They mostly stay in one place and feed on the dead." }
 ];
 
 /* ===== MARKERS: events on a lineage that are not new groups ===== */
@@ -397,32 +397,11 @@ function render(c, v) {
     c.beginPath(); c.moveTo(wx0, y); c.lineTo(wx1, y); c.stroke(); c.restore();
   });
 
-  /* where a branch crosses another group's line, that line breaks so the branch hops over it */
-  const hops = new Map(), HOP = lw(7);
-  nodes.forEach(n => {
-    if (!n.par || n.par.col === n.col || n.branchAt) return;
-    const y = Y(n.start), xa = Math.min(n.par.x, n.x), xb = Math.max(n.par.x, n.x);
-    nodes.forEach(m => {
-      if (m === n || m === n.par || m.x <= xa + 1 || m.x >= xb - 1) return;
-      const top = m.endsAt != null ? Y(m.endsAt) : (m.livesOn ? 0 : m.stopY);
-      if (top == null || !(y < Y(m.start) - DOT_R && y > top)) return;
-      if (!hops.has(m)) hops.set(m, []);
-      hops.get(m).push(y);
-    });
-  });
-  window.azurHops = [...hops].map(([m, ys]) => m.name + "@" + ys.length);
-
   /* lines and branch connectors */
   c.lineCap = "round"; c.lineJoin = "round";
   nodes.forEach(n => {
     const col = lineFor(n);
     c.strokeStyle = col; c.lineWidth = lw(3.2);
-    const hop = hops.get(n);
-    if (hop) {
-      c.save(); c.beginPath(); c.rect(-1e6, -1e6, 2e6, 2e6);
-      hop.forEach(y => c.rect(n.x - 30, y - HOP, 60, 2 * HOP));
-      c.clip("evenodd");
-    }
     const endY = n.endsAt != null ? Y(n.endsAt) : (n.livesOn ? 0 : null);
     if (endY != null) {
       /* the group's own line runs on to where it dies out (or past the top), fading as it declines */
@@ -433,7 +412,6 @@ function render(c, v) {
         c.strokeStyle = g; c.beginPath(); c.moveTo(n.x, fy); c.lineTo(n.x, endY); c.stroke(); c.strokeStyle = col;
       }
     } else if (n.stopY != null) { c.beginPath(); c.moveTo(n.x, Y(n.start)); c.lineTo(n.x, n.stopY); c.stroke(); }
-    if (hop) { c.restore(); c.strokeStyle = col; c.lineWidth = lw(3.2); }
     if (n.par && n.par.col !== n.col) {
       c.strokeStyle = col; c.beginPath();
       if (n.branchAt) {
