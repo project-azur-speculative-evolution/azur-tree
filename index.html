@@ -84,9 +84,11 @@ const SETTINGS = {
    partner = a second lineage that joined through endosymbiosis (dashed line from its box)
    species = an early member of the group (shown on the card as "Early member"); its picture is images/<genus>-<first two letters of species>-tree.webp (or .png)
              groups without a species use images/<group>-xx-tree
-   link    = only needed if the group's page breaks the usual pattern. Normally the page is worked out from the
-             groups above it in the same domain, e.g. encyclopedia/omnisedia/xenotheria/minovenatoria
-   speciesPage = true when that species has its own page under the group's page
+   link    = only needed if the group's page breaks the usual pattern. Normally the page sits right under the
+             group's kingdom (or domain), e.g. encyclopedia/omnisedia/xenotheria/minovenatoria
+   speciesPage = true when that species has its own page under the group's page (older pages, before 2026-11-30)
+   genusPage = true when the species is described on its genus page (every early member from 2026-11-30 on);
+             the genus page sits under the group's kingdom (or domain), like the clades
    extant  = true when the group's line still lives on past its last branch today; its line then goes on a little
              and ends in an arrow marked "Extant". When a branch sits right above it in the same column, the
              line forks off to the side instead: left, or right with extantSide: "right"
@@ -249,15 +251,27 @@ nodes.forEach(n => {
   n.partnerNode = n.partner && node[n.partner] ? node[n.partner] : null;
   n.marks = MARKERS.filter(m => m.on === n.name && m.time >= UNTIL && m.time < n.start);
 });
-/* Encyclopedia pages follow the group names: encyclopedia/<domain>/<kingdom>/<phylum>... */
+/* Encyclopedia pages (owner's rule, 2026-11-30): pages nest only down to the kingdom.
+   Domain: encyclopedia/<domain>. Kingdom: encyclopedia/<domain>/<kingdom>.
+   Every clade or genus sits directly under its kingdom, however deep it is in the tree:
+   encyclopedia/<domain>/<kingdom>/<clade or genus>; with no kingdom, directly under its domain.
+   Older pages that sit deeper keep their own path through link / speciesLink. */
 const slug = t => t.toLowerCase().trim().replace(/\s+/g, "-");
 function pagePath(g) {
-  const p = byName[g.parent];
-  return (p && p.domain === g.domain ? pagePath(p) + "/" : "") + slug(g.name);
+  if (g.rank === "Domain") return slug(g.name);
+  let a = byName[g.parent];
+  while (a && a.domain === g.domain && a.rank !== "Kingdom" && a.rank !== "Domain") a = byName[a.parent];
+  return (a && a.domain === g.domain ? pagePath(a) + "/" : "") + slug(g.name);
 }
 nodes.forEach(n => {
   if (!n.link) n.link = SITE + "encyclopedia/" + pagePath(n);
   if (n.species && n.speciesPage) n.speciesLink = n.link + "/" + slug(n.species);
+  /* genusPage: the early member is described on its genus page, which sits beside the group's page
+     (under the same kingdom, or domain) - the rule for every early member added from 2026-11-30 on */
+  if (n.species && n.genusPage && !n.speciesLink) {
+    const home = n.rank === "Domain" || n.rank === "Kingdom" ? n.link : n.link.slice(0, n.link.lastIndexOf("/"));
+    n.speciesLink = home + "/" + slug(n.species.split(" ")[0]);
+  }
 });
 /* time -> pixels: the time axis is stretched where TIME_STEPS say so */
 const SEGS = (() => {
