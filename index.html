@@ -91,7 +91,8 @@ const SETTINGS = {
              the genus page sits under the group's kingdom (or domain), like the clades
    extant  = true when the group's line still lives on past its last branch today; its line then goes on a little
              and ends in an arrow marked "Extant". When a branch sits right above it in the same column, the
-             line forks off to the side instead: left, or right with extantSide: "right"
+             early members fork off to the side near the group's own base instead: left, or right with
+             extantSide: "right"
    endsAt  = when the group's own line dies out (its early members); the line ends there in a "†" and no arrow
    fadeFrom = when that line starts to fade out, showing its decline (used with endsAt)
    livesOn = true when the group is still alive where the tree ends but is not extant today; its line runs on
@@ -128,7 +129,7 @@ const GROUPS = [
   { name: "Omnisedia", extant: true,     rank: "Domain",  domain: "Omnisedia", meaning: "All-dwellers", start: 2500, parent: "Meiophagia", side: "right", col: 2,
     partner: "Sulfurphagia", partnerLabel: "Meiophagia-Sulfurphagia endosymbiosis",
     species: "Megalocyta vorax", speciesPage: true, note: "Complex cells with a nucleus. They began when a Meiophagian swallowed a Sulfurphagian that survived inside it." },
-  { name: "Xenotheria", extant: true, extantSide: "right",    rank: "Kingdom", domain: "Omnisedia", meaning: "Alien beasts", start: 2300, parent: "Omnisedia", side: "right", col: 5,
+  { name: "Xenotheria", extant: true,    rank: "Kingdom", domain: "Omnisedia", meaning: "Alien beasts", start: 2300, parent: "Omnisedia", side: "right", col: 5,
     species: "Vorocyta coccinea", speciesPage: true, note: "Omnisedians that lost their silica rods. They get their food from other organisms." },
   { name: "Minovenatoria", extant: true, rank: "Clade",   domain: "Omnisedia", meaning: "Small hunters", start: 2200, parent: "Xenotheria", side: "right", col: 6.2,
     species: "Amorphothera velox", speciesPage: true, note: "Single-celled Xenotherians that move and feed using Minopods." },
@@ -136,8 +137,8 @@ const GROUPS = [
     species: "Tychoplax volvens", speciesPage: true, note: "The clade of all multicellular Xenotherians." },
   { name: "Calycomorpha", livesOn: true, rank: "Clade",   domain: "Omnisedia", meaning: "Cup-bodies", start: 830, parent: "Tychovora", side: "right", col: 8,
     species: "Eremosolen munitus", note: "Sponge-like Tychovorans with no symmetry. Their cup- or vase-shaped bodies filter food from the water." },
-  { name: "Fractamorpha", endsAt: 750, fadeFrom: 790, branchAt: 805, rank: "Clade", domain: "Omnisedia", meaning: "Fractal-bodies", start: 800, parent: "Tychovora", side: "left", col: 4,
-    note: "Tychovorans with fractal bodies." },
+  { name: "Fractamorpha", endsAt: 750, fadeFrom: 790, rank: "Clade", domain: "Omnisedia", meaning: "Fractal-bodies", start: 830, parent: "Tychovora", side: "left", col: 4.2,
+    note: "Tychovorans with fractal bodies: anchored fronds that take in food over a large surface." },
   { name: "Cyclomorpha", extant: true,   rank: "Clade",   domain: "Omnisedia", meaning: "Circle-bodies", start: 810, parent: "Tychovora", side: "right", col: 6,
     note: "Tychovorans that began with radial symmetry. All Zygomerans descend from them." },
   { name: "Spiramorpha", extant: true, branchAt: 802, rank: "Clade", domain: "Omnisedia", meaning: "Spiral-bodies", start: 790, parent: "Tychovora", side: "right", col: 7,
@@ -151,6 +152,8 @@ const GROUPS = [
     species: "Thalassopyrgus solus", note: "Aquasilvians with few, very thick filaments, like thick branches." },
   { name: "Synhylia", livesOn: true,     rank: "Clade",   domain: "Omnisedia", meaning: "Shared forests", start: 835, parent: "Aquasilvia", side: "right", col: 3,
     species: "Cyanolochmia communis", note: "Aquasilvians with many long, thin filaments that grow in dense stands, the true water forests. Some fuse their bases with their neighbors." },
+  { name: "Ankyrudentia", livesOn: true, rank: "Clade",   domain: "Omnisedia", meaning: "Anchor ropes", start: 825, parent: "Aquasilvia", side: "left", col: 2,
+    note: "Aquasilvians held by anchors that grow into the seafloor. The land Cyanostromians descend from them." },
 
   { name: "Necrosedia", extant: true,    rank: "Domain",  domain: "Necrosedia", meaning: "Death-dwellers", start: 2500, parent: "Methanophagia", side: "right", col: 9,
     partner: "Meiophagia", partnerLabel: "Meiophagia-Methanophagia endosymbiosis",
@@ -437,9 +440,9 @@ function render(c, v) {
     let x1, y1;
     c.strokeStyle = col; c.lineWidth = lw(3.2); c.beginPath();
     if (blocked) {
-      /* a branch sits right above: fork off to the side below its box */
-      const yb = n.stopY, yf = yb + 110;
-      x1 = n.x + side * 62; y1 = yb + 32;
+      /* a branch sits right above: the early members fork off to the side near the group's own base */
+      const yf = Y(n.start) - DOT_R - 4;
+      x1 = n.x + side * 62; y1 = yf - 78;
       c.moveTo(n.x, yf); c.bezierCurveTo(n.x, yf - 26, x1, yf - 20, x1, yf - 46); c.lineTo(x1, y1);
     } else {
       const ys = n.stopY != null ? n.stopY : Y(n.start) - DOT_R - 2;
