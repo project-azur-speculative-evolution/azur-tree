@@ -121,9 +121,9 @@ const GROUPS = [
     species: "Thiovulcanus pusillus", speciesLink: SITE + "encyclopedia/bathosedia/thiovulcanus-p", note: "Simple single cells that live off chemical energy, often in extreme places." },
   { name: "Sulfurphagia", extant: true,  rank: "Kingdom", domain: "Bathosedia", meaning: "Sulfur consumers", start: 3200, parent: "Bathosedia", side: "left", col: 6,
     species: "Solfatarella purpurea", note: "Cells that get their energy from sulfur compounds." },
-  { name: "Methanophagia", extant: true, rank: "Kingdom", domain: "Bathosedia", meaning: "Methane consumers", start: 3200, parent: "Bathosedia", side: "right", col: 9,
+  { name: "Methanophagia", extant: true, rank: "Kingdom", domain: "Bathosedia", meaning: "Methane consumers", start: 3200, parent: "Bathosedia", side: "right", col: 12,
     species: "Methanarcha simplex", speciesPage: true, note: "Cells that get their energy from methane." },
-  { name: "Nitrophagia", extant: true,   rank: "Kingdom", domain: "Bathosedia", meaning: "Nitrogen consumers", start: 3200, parent: "Bathosedia", side: "right", col: 10.2,
+  { name: "Nitrophagia", extant: true,   rank: "Kingdom", domain: "Bathosedia", meaning: "Nitrogen consumers", start: 3200, parent: "Bathosedia", side: "right", col: 13.2,
     species: "Nitrophyx minor", speciesPage: true, note: "Cells that get their energy from nitrogen compounds such as ammonia." },
 
   { name: "Omnisedia", extant: true,     rank: "Domain",  domain: "Omnisedia", meaning: "All-dwellers", start: 2500, parent: "Meiophagia", side: "right", col: 2,
@@ -135,13 +135,21 @@ const GROUPS = [
     species: "Amorphothera velox", speciesPage: true, note: "Single-celled Xenotherians that move and feed using Minopods." },
   { name: "Tychovora", endsAt: 800, fadeFrom: 830, rank: "Clade",   domain: "Omnisedia", meaning: "Lucky eaters", start: 850, parent: "Xenotheria", side: "right", col: 5,
     species: "Tychoplax volvens", speciesPage: true, note: "The clade of all multicellular Xenotherians." },
-  { name: "Calycomorpha", livesOn: true, rank: "Clade",   domain: "Omnisedia", meaning: "Cup-bodies", start: 830, parent: "Tychovora", side: "right", col: 8,
+  { name: "Calycomorpha", livesOn: true, rank: "Clade",   domain: "Omnisedia", meaning: "Cup-bodies", start: 830, parent: "Tychovora", side: "right", col: 11,
     species: "Eremosolen munitus", note: "Sponge-like Tychovorans with no symmetry. Their cup- or vase-shaped bodies filter food from the water." },
   { name: "Fractamorpha", endsAt: 750, fadeFrom: 790, rank: "Clade", domain: "Omnisedia", meaning: "Fractal-bodies", start: 830, parent: "Tychovora", side: "left", col: 4.2,
     note: "Tychovorans with fractal bodies: anchored fronds that take in food over a large surface." },
-  { name: "Cyclomorpha", extant: true,   rank: "Clade",   domain: "Omnisedia", meaning: "Circle-bodies", start: 810, parent: "Tychovora", side: "right", col: 6,
+  { name: "Cyclomorpha", extantSide: "right", extant: true,   rank: "Clade",   domain: "Omnisedia", meaning: "Circle-bodies", start: 810, parent: "Tychovora", side: "right", col: 7,
     note: "Tychovorans that began with radial symmetry. All Zygomerans descend from them." },
-  { name: "Spiramorpha", extant: true, branchAt: 802, rank: "Clade", domain: "Omnisedia", meaning: "Spiral-bodies", start: 790, parent: "Tychovora", side: "right", col: 7,
+  { name: "Dodecamera", livesOn: true,   rank: "Clade",   domain: "Omnisedia", meaning: "Twelve parts", start: 780, parent: "Cyclomorpha", side: "right", col: 7,
+    note: "Cyclomorphans built on twelve sectors. The bilateral Zygomerans descend from them." },
+  { name: "Astromera",                   rank: "Clade",   domain: "Omnisedia", meaning: "Star parts", start: 790, parent: "Cyclomorpha", side: "right", col: 9,
+    note: "Radial Cyclomorphans built in fours or sixes." },
+  { name: "Sagenophora", livesOn: true,  rank: "Clade",   domain: "Omnisedia", meaning: "Net bearers", start: 765, parent: "Astromera", side: "left", col: 8,
+    note: "Astromerans built in sixes, with cells that spin sticky webs." },
+  { name: "Eretophora", livesOn: true,   rank: "Clade",   domain: "Omnisedia", meaning: "Oar bearers", start: 770, parent: "Astromera", side: "right", col: 10,
+    note: "Astromerans built in fours, with four rows of beating cilia." },
+  { name: "Spiramorpha", extant: true, branchAt: 802, rank: "Clade", domain: "Omnisedia", meaning: "Spiral-bodies", start: 790, parent: "Tychovora", side: "right", col: 6,
     note: "Tychovorans whose bodies grow in a spiral." },
   { name: "Cyanostromia", extant: true,  rank: "Kingdom", domain: "Omnisedia", meaning: "Blue mats", start: 2000, parent: "Omnisedia", side: "left", col: 2,
     partner: "Photophagia", partnerLabel: "Photophagia-Omnisedia endosymbiosis",
@@ -157,12 +165,12 @@ const GROUPS = [
   { name: "Ankyrudentia", livesOn: true, rank: "Clade",   domain: "Omnisedia", meaning: "Anchor ropes", start: 825, parent: "Aquasilvia", side: "left", col: 2,
     note: "Aquasilvians held by anchors that grow into the seafloor. The land Cyanostromians descend from them." },
 
-  { name: "Necrosedia", extant: true,    rank: "Domain",  domain: "Necrosedia", meaning: "Death-dwellers", start: 2500, parent: "Methanophagia", side: "right", col: 9,
+  { name: "Necrosedia", extant: true,    rank: "Domain",  domain: "Necrosedia", meaning: "Death-dwellers", start: 2500, parent: "Methanophagia", side: "right", col: 12,
     partner: "Meiophagia", partnerLabel: "Meiophagia-Methanophagia endosymbiosis",
     species: "Saprocyta primaeva", speciesPage: true, note: "Decomposers with a silicone coat. They began when small Meiophagians invaded a Methanophagian host." },
-  { name: "Psammothecia", extant: true,  rank: "Clade",   domain: "Necrosedia", meaning: "Sand shells", start: 2000, parent: "Necrosedia", side: "right", col: 10,
+  { name: "Psammothecia", extant: true,  rank: "Clade",   domain: "Necrosedia", meaning: "Sand shells", start: 2000, parent: "Necrosedia", side: "right", col: 13,
     species: "Arenotheca gigantea", speciesPage: true, note: "Giant single cells that build shells from seafloor grains." },
-  { name: "Thanospeira", extant: true,   rank: "Kingdom", domain: "Necrosedia", meaning: "Death spirals", start: 760, parent: "Necrosedia", side: "right", col: 9, note: "The first multicellular Necrosedians. They mostly stay in one place and feed on the dead." }
+  { name: "Thanospeira", extant: true,   rank: "Kingdom", domain: "Necrosedia", meaning: "Death spirals", start: 760, parent: "Necrosedia", side: "right", col: 12, note: "The first multicellular Necrosedians. They mostly stay in one place and feed on the dead." }
 ];
 
 /* ===== MARKERS: events on a lineage that are not new groups ===== */
