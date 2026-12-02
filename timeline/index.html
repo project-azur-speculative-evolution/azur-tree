@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Azur Timeline</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,400;0,600;0,700;1,400;1,700&family=Oswald:wght@500&display=swap">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: transparent; }
+  body { color: #212121; font-family: "Open Sans", Arial, sans-serif; font-size: 16px; line-height: 1.5; }
+  #timeline { position: relative; width: 100%; max-width: 900px; margin: 0 auto; overflow: hidden; }
+  #links { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+  .segment { position: absolute; }
+  .ice { border-radius: 3px; }
+  .tick { position: absolute; height: 2px; background: #6b7780; }
+  .tick-label { position: absolute; color: #4f5b63; font-size: 12px; line-height: 16px; white-space: nowrap; transform: translateX(-100%); }
+  .name { position: absolute; left: 0; margin: 0; width: max-content; font-family: Oswald, "Arial Narrow", Arial, sans-serif; font-weight: 500; line-height: 1.15; text-transform: uppercase; letter-spacing: 0.02em; }
+  .name-eon { font-size: 22px; }
+  .name-era { font-size: 15px; padding-left: 7px; border-left: 4px solid; }
+  .name-period { font-size: 13px; padding-left: 7px; border-left: 4px solid; }
+  .name-ice { font-size: 13px; padding-left: 7px; border-left: 4px solid; }
+  .item { position: absolute; margin: 0; }
+  .item h3, .item p { margin: 0; }
+  .date { color: #4f5b63; font-size: 14px; font-weight: 600; }
+  .date.not-set { font-style: italic; font-weight: 400; }
+  .event-title { font-size: 18px; font-weight: 700; line-height: 1.3; }
+  .event-text { margin-top: 2px; }
+  #timeline.narrow { font-size: 15px; line-height: 1.45; }
+  #timeline.narrow .date { font-size: 13px; }
+  #timeline.narrow .event-title { font-size: 17px; }
+  #timeline.narrow .tick-label { font-size: 11px; }
+  #timeline.narrow .name-eon { font-size: 12px; }
+  #timeline.narrow .name-era { font-size: 11px; padding-left: 5px; border-left-width: 3px; }
+  #timeline.narrow .name-period, #timeline.narrow .name-ice { font-size: 10px; }
+  #timeline.narrow .name-period, #timeline.narrow .name-ice { padding-left: 5px; border-left-width: 3px; }
+</style>
+</head>
+<body>
+<div id="timeline"></div>
+
+<script>
+  /* ===== TIMELINE SETTINGS ===== */
+  const PX_PER_MILLION_YEARS = 2;   // 2 pixels = 1 million years, so 100 pixels = 50 million years
+  const START_AGE = 5100;           // First age shown, in millions of years ago
+  const END_AGE = 640;              // Last age shown, in millions of years ago
+  const TICK_EVERY = 100;           // Scale mark spacing, in millions of years
+
+  /* Names of eons, eras, periods and glaciations appear on the left side of the axis.
+     Only EVENTS appear on the right side. */
+
+  /* ===== BAR WIDTHS, in pixels (computer / phone) =====
+     Bars from left to right: eon, era, period, ice. */
+  const EON_BAR = [6, 5];
+  const ERA_AND_PERIOD_BAR = [9, 7];
+  const ICE_BAR = [6, 5];
+
+  /* ===== EONS: the bar on the far left ===== */
+  const EONS = [
+    { name: "Planetogenic Eon", start: 5100, end: 4200, color: "#c0562e" },
+    { name: "Primomundus Eon",  start: 4200, end: 2690, color: "#3fa862" },
+    { name: "Protogene Eon",    start: 2690, end: 740,  color: "#2c8f9f" },
+    { name: "Multagene Eon",    start: 740,  end: 0,    color: "#5fb3dc" }
+  ];
+
+  /* ===== ERAS: the bar right of the eon bar ===== */
+  const ERAS = [
+    { name: "Early Protogene",  start: 2690, end: 2400, color: "#1b5c66" },
+    { name: "Middle Protogene", start: 2400, end: 900,  color: "#4fb3c1" },
+    { name: "Late Protogene",   start: 900,  end: 740,  color: "#8ed3dc" }
+  ];
+
+  /* ===== PERIODS: the bar right of the era bar =====
+     color = bar color, text = name color */
+  const PERIODS = [
+    { name: "Glacian Period",  start: 900, end: 830, color: "#7d9fe0", text: "#3c62ad" },
+    { name: "Natalian Period", start: 830, end: 740, color: "#f0a35e", text: "#a8561c" }
+  ];
+
+  /* ===== ICE AGES: the bar on the far right ===== */
+  const ICE_COLOR = "#b5e4f5";
+  const ICE_EDGE = "#5aa9c8";
+  const ICE_TEXT = "#3a87a8";
+  const ICE_AGES = [
+    { name: "First Great Glaciation",  start: 2600, end: 2400 },
+    { name: "Second Great Glaciation", start: 900,  end: 830 }
+  ];
+
+  /* ===== TIMELINE EVENTS =====
+     age = millions of years ago (4600 means 4.6 billion years ago).
+     until: adds an end date, for events that last a long time.
+     about: true adds "About" to the date.
+     undated: true shows "Date not set". Remove it after choosing the real age.
+     In a title or text, *name* makes italic and ***name*** makes bold italic. */
+  const EVENTS = [
+    { age: 5100, title: "Azur begins to form", text: "Dust, grains and rocks clump together, and one body grows into the young planet Azur." },
+    { age: 5000, about: true, title: "The magma ocean", text: "Magma covers the surface while heavier material sinks to form a small core." },
+    { age: 4600, about: true, title: "The giant impact", text: "A huge collision tilts Azur about 40 degrees and throws debris into orbit. That debris later forms the moon Voithos." },
+    { age: 4500, about: true, title: "The surface cools", text: "Azur's magma oceans harden into a solid surface." },
+    { age: 4450, about: true, title: "The first atmosphere", text: "Gases such as water vapor, carbon dioxide and nitrogen escape from the surface and form a thick, oxygen-free atmosphere." },
+    { age: 4350, about: true, title: "The Late Heavy Bombardment", text: "Meteors deliver metals and water to the planet." },
+    { age: 4300, about: true, title: "The first oceans", text: "Oceans form, boil away and reform before stabilizing." },
+    { age: 4200, title: "The global ocean stabilizes", text: "Azur's global ocean permanently stabilizes, and the Primomundus Eon begins." },
+    { age: 3800, about: true, title: "First life", text: "***Protovidea*** (First to see) appears in the depths near hydrothermal vents. It is the last universal common ancestor of all Azurian life." },
+    { age: 3700, about: true, title: "Life splits in two", text: "Two lineages diverge from *Protovidea*: ***Heliosedia*** (Light-dwellers) and ***Bathosedia*** (Deep-dwellers)." },
+    { age: 3500, about: true, title: "Plate tectonics begins", text: "Mantle convection starts to move Azur's plates. Continents and crustal diversity increase." },
+    { age: 3200, about: true, title: "Three new kingdoms appear", text: "*Bathosedia* gives rise to ***Sulfurphagia*** (Sulfur consumers), ***Nitrophagia*** (Nitrogen consumers) and ***Methanophagia*** (Methane consumers)." },
+    { age: 3000, about: true, title: "Life goes global", text: "Microbial mats have built up over millions of years. Life is now global and diversified, but still simple." },
+    { age: 2950, about: true, title: "Active predation begins", text: "*Heliosedia* gives rise to ***Meiophagia*** (Lesser consumers), predatory cells that actively hunt." },
+    { age: 2900, about: true, title: "Photosynthesis evolves", text: "*Heliosedia* gives rise to ***Photophagia*** (Light consumers), the first full photosynthesizers, which release oxygen. In shallow water, their mats build stromatolites, meter-high layered rock columns." },
+    { age: 2800, about: true, title: "The Great Oxygen Catastrophe begins", text: "Oxygen-producing organisms dominate, and oxygen slowly builds up." },
+    { age: 2690, title: "The Late Primomundus Mass Extinction", text: "The Great Oxygen Catastrophe reaches a critical point. Oxygen is toxic to most life, and much anaerobic life begins to die out. The survivors are the few *Heliosedians* and *Bathosedians* that had learned to use oxygen, and small pockets of life in extreme environments. The Protogene Eon begins." },
+    { age: 2600, until: 2400, about: true, title: "Azur becomes a slushball planet", text: "Methane disappears, and Azur's first supercontinent pulls carbon dioxide from the air. Ice spreads from the poles, and life survives in an unfrozen belt near the equator, near hydrothermal vents and in volcanic hotspots." },
+    { age: 2500, about: true, title: "Complex cells appear", text: "In the unfrozen belt, two domains of complex cells evolve independently through endosymbiosis: ***Omnisedia*** (All-dwellers) and ***Necrosedia*** (Death-dwellers)." },
+    { age: 2500, until: 2400, about: true, title: "Two parents", text: "Food runs short, and sexual reproduction evolves in basal *Omnisedians*: two cells fuse, wait out the famine as a cyst, then release offspring with mixed genes." },
+    { age: 2400, about: true, title: "Fire beneath the ice", text: "The Northern Large Igneous Province erupts, and its carbon dioxide thaws the ice. The First Great Glaciation ends." },
+    { age: 2300, about: true, title: "Free-flowing hunters", text: "Basal *Omnisedians* lose their silica rods and become free-flowing, single-celled hunters. This marks the start of ***Xenotheria*** (Alien beasts)." },
+    { age: 2000, about: true, title: "Food from sunlight", text: "A lineage of basal *Omnisedians* takes in surviving *Photophagians* through endosymbiosis and becomes ***Cyanostromia*** (Blue mats), the algae-like line. They are the first *Omnisedians* to make their own food." },
+    { age: 2000, until: 1000, about: true, title: "A long, quiet stretch", text: "Complex single cells diversify during Azur's equivalent of Earth's \"boring billion\". Giant *Necrosedian* cells called ***Psammothecia*** (Sand shells) slowly spread over the seafloor. *Necrosedians* also evolve sexual reproduction, and microbial life reaches land through the tidal flats." },
+    { age: 1000, about: true, title: "Multicellular life appears", text: "The first multicellular *Cyanostromians*, ***Aquasilvia*** (Water forests), evolve. They have true bodies made of specialized cells, and as they spread, oxygen rises a second time." },
+    { age: 900, until: 830, about: true, title: "The ice returns", text: "*Aquasilvia* pulls carbon dioxide from the air, life's second sin. With the supercontinent breaking apart and life on land wearing down rock, Azur freezes again, though less severely than the first time. The glaciation promotes complexity and cooperation, and *Cyanostromians* gain ground in the plankton." },
+    { age: 850, about: true, title: "The first multicellular *Xenotherians*", text: "Drifting, wavy mats of ***Tychovora*** (Lucky eaters) appear in the plankton and absorb whatever smaller plankton touches them." },
+    { age: 830, about: true, title: "The Natalian begins", text: "The ice melts as the planet warms itself, and the first animal-like *Xenotherians* evolve from the floating mats. This birth gives the Natalian Period its name." },
+    { age: 760, about: true, title: "Multicellular decomposers", text: "Dead *Xenotherians* and *Cyanostromians* sinking to the seafloor give *Necrosedians* enough food to go multicellular. The first are ***Thanospeira*** (Death spirals)." },
+    { age: 750, until: 745, about: true, title: "The mats collapse", text: "Grazers, crawlers and the threads of *Thanospeira* break up the microbial mats that covered shallow seafloors for billions of years. The torn mats rot, and dead zones wipe out many Natalian lineages." },
+    { age: 740, title: "The Plethorian Explosion", text: "Azur's equivalent of Earth's Cambrian explosion. The Protogene Eon ends, and the Multagene Eon begins." }
+  ];
+
+  /* ===== DRAWING CODE: NO NEED TO EDIT BELOW ===== */
+  const timeline = document.getElementById("timeline");
+  const MIN_LANES = 4;
+  const MAX_LANES = 10;
+  let ITEM_GAP = 18;
+
+  function findSpan(list, age) {
+    return list.find(span => age <= span.start && age > span.end);
+  }
+
+  function eonColor(age) {
+    const match = findSpan(EONS, age);
+    return match ? match.color : EONS[EONS.length - 1].color;
+  }
+
+  function formatAge(age) {
+    if (age === 0) return "Today";
+    if (age >= 1000) return `${Number((age / 1000).toFixed(3))} billion`;
+    return `${age} million`;
+  }
+
+  function billions(age) {
+    const text = String(Number((age / 1000).toFixed(3)));
+    return text.includes(".") ? text : `${text}.0`;
+  }
+
+  function rangeText(from, to) {
+    if (from >= 1000 && to >= 1000) return `${billions(from)}–${billions(to)} billion`;
+    if (from < 1000 && to < 1000) return `${from}–${to} million`;
+    return `${formatAge(from)}–${formatAge(to)}`;
+  }
+
+  function dateText(event) {
+    if (event.undated) return "Date not set";
+    const age = event.until === undefined ? formatAge(event.age) : rangeText(event.age, event.until);
+    const text = `${age} years ago`;
+    return event.about ? `About ${text}` : text;
+  }
+
+  function addElement(tag, className, text) {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    if (text) element.textContent = text;
+    return element;
+  }
+
+  function addRichText(element, text) {
+    text.split(/(\*\*\*[^*]+\*\*\*|\*[^*]+\*)/).forEach(part => {
+      if (part.startsWith("***")) {
+        const strong = document.createElement("strong");
+        strong.appendChild(addElement("em", "", part.slice(3, -3)));
+        element.appendChild(strong);
+      } else if (part.startsWith("*")) {
+        element.appendChild(addElement("em", "", part.slice(1, -1)));
+      } else if (part) {
+        element.appendChild(document.createTextNode(part));
+      }
+    });
+    return element;
+  }
+
+  /* Spreads crowded entries above and below their real dates. */
+  function placeItems(items) {
+    const groups = [];
+
+    function measure(group) {
+      let offset = 0;
+      let total = 0;
+      group.items.forEach(item => {
+        total += item.wanted - offset;
+        offset += item.height + ITEM_GAP;
+      });
+      group.top = total / group.items.length;
+      group.height = offset - ITEM_GAP;
+    }
+
+    items.forEach(item => {
+      const group = { items: [item] };
+      measure(group);
+      groups.push(group);
+      while (groups.length > 1) {
+        const last = groups[groups.length - 1];
+        const before = groups[groups.length - 2];
+        if (before.top + before.height + ITEM_GAP <= last.top) break;
+        before.items.push(...last.items);
+        measure(before);
+        groups.pop();
+      }
+    });
+
+    let nextTop = 0;
+    groups.forEach(group => {
+      let top = Math.max(group.top, nextTop);
+      group.items.forEach(item => {
+        item.top = Math.round(top);
+        top += item.height + ITEM_GAP;
+      });
+      nextTop = top;
+    });
+  }
+
+  /* Makes the names shown on the left side, ordered by start age. */
+  function makeNames() {
+    const names = [];
+    const add = (list, kind, style) => list.forEach((span, order) => {
+      if (span.start > START_AGE || span.start <= END_AGE) return;
+      const element = addElement("p", `name name-${kind}`, span.name);
+      element.title = span.name;
+      style(element, span);
+      timeline.appendChild(element);
+      names.push({ span, element, rank: names.length });
+    });
+    add(EONS, "eon", (element, span) => { element.style.color = span.color; });
+    add(ERAS, "era", (element, span) => {
+      element.style.color = eonColor(span.start);
+      element.style.borderColor = span.color;
+    });
+    add(PERIODS, "period", (element, span) => {
+      element.style.color = span.text;
+      element.style.borderColor = span.color;
+    });
+    add(ICE_AGES, "ice", element => {
+      element.style.color = ICE_TEXT;
+      element.style.borderColor = ICE_COLOR;
+    });
+    const kindOrder = { eon: 0, era: 1, period: 2, ice: 3 };
+    names.forEach(name => { name.kind = name.element.className.split("name-")[1]; });
+    names.sort((a, b) => b.span.start - a.span.start || kindOrder[a.kind] - kindOrder[b.kind]);
+    return names;
+  }
+
+  function draw(lanes = MIN_LANES) {
+    const narrow = timeline.clientWidth < 560;
+    timeline.classList.toggle("narrow", narrow);
+    ITEM_GAP = narrow ? 14 : 18;
+    timeline.innerHTML = "";
+
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.id = "links";
+    timeline.appendChild(svg);
+
+    /* The left side is wide enough for the longest word in any name. */
+    const names = makeNames();
+    let longestWord = 0;
+    names.forEach(name => {
+      name.element.style.width = "min-content";
+      longestWord = Math.max(longestWord, name.element.offsetWidth);
+      name.element.style.width = "";
+    });
+    const top = 30;
+    const spineX = Math.max(narrow ? 76 : 150, Math.ceil(longestWord) + 14);
+    const pick = widths => widths[narrow ? 1 : 0];
+    const eonWidth = pick(EON_BAR);
+    const blockWidth = pick(ERA_AND_PERIOD_BAR);
+    const iceWidth = pick(ICE_BAR);
+    const barGap = narrow ? 1 : 2;
+    const eraX = spineX + eonWidth + barGap;
+    const periodX = eraX + blockWidth + barGap;
+    const iceX = periodX + blockWidth + barGap;
+    const laneStep = lanes > MIN_LANES ? 4 : (narrow ? 5 : 6);
+    const firstLane = iceX + iceWidth + (narrow ? 5 : 6);
+    const itemX = firstLane + laneStep * (lanes - 1) + (narrow ? 11 : 14);
+    const y = age => top + (START_AGE - age) * PX_PER_MILLION_YEARS;
+
+    let nameBottom = 0;
+    names.forEach(name => {
+      name.element.style.maxWidth = `${spineX - 14}px`;
+      const height = name.element.offsetHeight;
+      name.top = Math.max(y(name.span.start) + 10, nameBottom + 6);
+      name.bottom = name.top + height;
+      name.right = name.element.offsetWidth;
+      name.element.style.top = `${name.top}px`;
+      nameBottom = name.bottom;
+    });
+
+    function addBar(span, x, width, background, className) {
+      const from = Math.min(span.start, START_AGE);
+      const to = Math.max(span.end, END_AGE);
+      if (from <= to) return;
+      const segment = addElement("div", className);
+      segment.title = span.name;
+      segment.style.left = `${x}px`;
+      segment.style.width = `${width}px`;
+      segment.style.top = `${y(from)}px`;
+      segment.style.height = `${y(to) - y(from)}px`;
+      const fades = to === END_AGE && END_AGE > span.end;
+      segment.style.background = fades ? `linear-gradient(${background} 30%, transparent)` : background;
+      timeline.appendChild(segment);
+      return segment;
+    }
+
+    EONS.forEach(eon => addBar(eon, spineX, eonWidth, eon.color, "segment"));
+    ERAS.forEach(era => addBar(era, eraX, blockWidth, era.color, "segment"));
+    PERIODS.forEach(period => addBar(period, periodX, blockWidth, period.color, "segment"));
+    ICE_AGES.forEach(ice => {
+      const segment = addBar(ice, iceX, iceWidth, ICE_COLOR, "segment ice");
+      if (segment) segment.style.boxShadow = `inset 0 0 0 1px ${ICE_EDGE}`;
+    });
+
+    for (let age = START_AGE; age > END_AGE; age -= TICK_EVERY) {
+      const tick = addElement("div", "tick");
+      tick.style.left = `${spineX - 10}px`;
+      tick.style.top = `${y(age) - 1}px`;
+      tick.style.width = "10px";
+      timeline.appendChild(tick);
+
+      const label = addElement("div", "tick-label", formatAge(age));
+      label.style.left = `${spineX - 13}px`;
+      label.style.top = `${y(age) - 8}px`;
+      timeline.appendChild(label);
+
+      /* A scale label is hidden where a name already sits. */
+      const labelLeft = spineX - 13 - label.offsetWidth;
+      const covered = names.some(name =>
+        name.top < y(age) + 10 && name.bottom > y(age) - 10 && name.right > labelLeft - 6);
+      if (covered) label.style.visibility = "hidden";
+    }
+
+    const items = EVENTS.map(event => {
+      const color = eonColor(event.age);
+      const element = addElement("article", "item");
+      element.style.left = `${itemX}px`;
+      element.style.width = `calc(100% - ${itemX + 6}px)`;
+      element.appendChild(addElement("p", event.undated ? "date not-set" : "date", dateText(event)));
+      element.appendChild(addRichText(addElement("h3", "event-title"), event.title));
+      element.appendChild(addRichText(addElement("p", "event-text"), event.text));
+      timeline.appendChild(element);
+      return { event, element, color, height: element.offsetHeight, wanted: y(event.age) - 11 };
+    });
+
+    placeItems(items);
+
+    /* Lines that are pushed the same way and overlap get separate lanes, so they never cross. */
+    let previousLine = null;
+    const lines = items.map(item => {
+      const startY = y(item.event.age);
+      const endY = item.top + 11;
+      const shift = endY - startY;
+      let chain = 1;
+      if (shift !== 0 && previousLine && previousLine.shift !== 0 && (previousLine.shift > 0) === (shift > 0)) {
+        const runsTouch = Math.min(startY, endY) <= Math.max(previousLine.startY, previousLine.endY) + 3;
+        if (runsTouch) chain = previousLine.chain + 1;
+      }
+      previousLine = { item, startY, endY, shift, chain };
+      return previousLine;
+    });
+    const longestChain = Math.max(...lines.map(line => line.chain));
+    if (longestChain > lanes && lanes < MAX_LANES) return draw(Math.min(longestChain, MAX_LANES));
+
+    items.forEach(item => { item.element.style.top = `${item.top}px`; });
+    lines.forEach(({ item, startY, endY, shift, chain }) => {
+      const step = Math.min(chain, lanes) - 1;
+      const lane = shift > 0 ? lanes - 1 - step : step;
+      const bendX = firstLane + lane * laneStep;
+      const line = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      line.setAttribute("d", `M ${spineX + eonWidth} ${startY} H ${bendX} V ${endY} H ${itemX - 7}`);
+      line.setAttribute("fill", "none");
+      line.setAttribute("stroke", item.color);
+      line.setAttribute("stroke-width", "3");
+      svg.appendChild(line);
+    });
+
+    const lastItem = items[items.length - 1];
+    timeline.style.height = `${Math.max(y(END_AGE), lastItem.top + lastItem.height, nameBottom) + 24}px`;
+  }
+
+  draw();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => draw());
+  let resizeTimer;
+  window.addEventListener("resize", () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => draw(), 100);
+  });
+</script>
+</body>
+</html>
