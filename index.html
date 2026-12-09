@@ -68,8 +68,8 @@
    show  = which groups to show (all of them if left out)
    until = youngest time shown, in millions of years ago (740 if left out)
    from  = oldest time shown (automatic if left out)
-   cut=1 = every line still alive at "until" simply stops there: no Extant arrows,
-           no fading and no daggers for later deaths, so mini-trees spoil nothing */
+   cut=1 = each line ends at its own dot or its last shown branch: nothing runs on,
+           no Extant arrows, no fading and no daggers for later deaths (no spoilers) */
 const params = new URLSearchParams(location.search);
 const SETTINGS = {
   SHOW: params.get("show") ? params.get("show").split(",").map(x => x.trim()).filter(Boolean) : "all",
@@ -421,8 +421,8 @@ function render(c, v) {
     const col = lineFor(n);
     c.strokeStyle = col; c.lineWidth = lw(3.2);
     const cutHere = S.CUT && !(n.endsAt != null && n.endsAt >= UNTIL);
-    const endY = cutHere ? Y(UNTIL) : n.endsAt != null ? Y(n.endsAt) : (n.livesOn ? 0 : null);
-    if (cutHere) { c.beginPath(); c.moveTo(n.x, Y(n.start)); c.lineTo(n.x, endY); c.stroke(); }
+    const endY = cutHere ? null : n.endsAt != null ? Y(n.endsAt) : (n.livesOn ? 0 : null);
+    if (cutHere) { if (n.stopY != null) { c.beginPath(); c.moveTo(n.x, Y(n.start)); c.lineTo(n.x, n.stopY); c.stroke(); } }
     else if (endY != null) {
       /* the group's own line runs on to where it dies out (or past the top), fading as it declines */
       const fy = n.fadeFrom != null ? Math.min(Y(n.start), Math.max(endY, Y(n.fadeFrom))) : endY;
