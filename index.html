@@ -67,7 +67,9 @@
    .../azur-tree/?show=Omnisedia,Xenotheria,Minovenatoria&until=2050
    show  = which groups to show (all of them if left out)
    until = youngest time shown, in millions of years ago (740 if left out)
-   from  = oldest time shown (automatic if left out)                     */
+   from  = oldest time shown (automatic if left out)
+   cut=1 = every line still alive at "until" simply stops there: no Extant arrows,
+           no fading and no daggers for later deaths, so mini-trees spoil nothing */
 const params = new URLSearchParams(location.search);
 const SETTINGS = {
   SHOW: params.get("show") ? params.get("show").split(",").map(x => x.trim()).filter(Boolean) : "all",
@@ -75,7 +77,8 @@ const SETTINGS = {
   UNTIL: params.get("until") ? +params.get("until") : 740,
   SCALE: params.get("scale") ? +params.get("scale") : 1,   // overall size of the time axis (1 = normal; smaller only for picture exports)
   IMAGE_PATH: "images/",       // pictures live in the images folder next to this file
-  LEGEND: params.get("legend") !== "0"
+  LEGEND: params.get("legend") !== "0",
+  CUT: params.get("cut") === "1"
 };
 
 /* ===== GROUPS =====
@@ -417,8 +420,10 @@ function render(c, v) {
   nodes.forEach(n => {
     const col = lineFor(n);
     c.strokeStyle = col; c.lineWidth = lw(3.2);
-    const endY = n.endsAt != null ? Y(n.endsAt) : (n.livesOn ? 0 : null);
-    if (endY != null) {
+    const cutHere = S.CUT && !(n.endsAt != null && n.endsAt >= UNTIL);
+    const endY = cutHere ? Y(UNTIL) : n.endsAt != null ? Y(n.endsAt) : (n.livesOn ? 0 : null);
+    if (cutHere) { c.beginPath(); c.moveTo(n.x, Y(n.start)); c.lineTo(n.x, endY); c.stroke(); }
+    else if (endY != null) {
       /* the group's own line runs on to where it dies out (or past the top), fading as it declines */
       const fy = n.fadeFrom != null ? Math.min(Y(n.start), Math.max(endY, Y(n.fadeFrom))) : endY;
       c.beginPath(); c.moveTo(n.x, Y(n.start)); c.lineTo(n.x, fy); c.stroke();
@@ -438,7 +443,7 @@ function render(c, v) {
     }
   });
   /* lines that die out end in a dagger */
-  nodes.filter(n => n.endsAt != null).forEach(n => {
+  nodes.filter(n => n.endsAt != null && !(S.CUT && n.endsAt < UNTIL)).forEach(n => {
     const y = Y(n.endsAt), col = lineFor(n);
     c.font = `700 22px ${FONT}`; c.textAlign = "center"; c.textBaseline = "bottom";
     c.lineWidth = 4; c.strokeStyle = BG; c.strokeText("\u2020", n.x, y + 4);
@@ -446,7 +451,7 @@ function render(c, v) {
   });
   /* extant lines: the group's own line goes on past its last branch and ends in an arrow and the word Extant */
   const stubRects = [];
-  nodes.filter(n => n.extant).forEach(n => {
+  nodes.filter(n => n.extant && !S.CUT).forEach(n => {
     const col = lineFor(n), STUB = 44, blocked = n.kids.some(k => k.col === n.col);
     const side = n.extantSide === "right" ? 1 : -1;
     let x1, y1;
