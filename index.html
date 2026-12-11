@@ -17,6 +17,7 @@
                   color: #33414c; font: 600 18px/1 "Open Sans", Arial, sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; }
   .tools button:hover { background: #fff; border-color: #8fa0ad; }
   .tools svg { width: 18px; height: 18px; }
+  .tools button.on { background: #e3eef6; border-color: #5f8fb0; color: #1f4f73; }
   .hint { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); background: rgba(255,255,255,0.92); border: 1px solid #d5dbe0;
           border-radius: 14px; padding: 4px 12px; font-size: 12px; color: #4f5b63; white-space: nowrap; transition: opacity 0.6s; pointer-events: none; }
   .hint.gone { opacity: 0; }
@@ -49,6 +50,7 @@
     <button id="zout" title="Zoom out">&minus;</button>
     <button id="fit" title="Show the whole tree"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
     <button id="full" title="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/><path d="M4 4l6 6M20 4l-6 6M4 20l6-6M20 20l-6-6"/></svg></button>
+    <button id="trace" class="on" aria-pressed="true" title="Trace ancestry: hovering or tapping a group lights up its line back to the first life (click to turn off)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="20" r="1.8"/><path d="M12 18v-6M12 12l-6-5M12 12l6-5"/><circle cx="6" cy="5.5" r="1.8"/><circle cx="18" cy="5.5" r="1.8"/></svg></button>
     <button id="key" title="Show or hide the legend"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="4" y="5" width="5" height="4" rx="1"/><rect x="4" y="15" width="5" height="4" rx="1"/><path d="M12 7h8M12 17h8"/></svg></button>
   </div>
   <div class="hint" id="hint">Drag to move &middot; scroll or pinch to zoom &middot; hover or tap a group to trace its ancestry</div>
@@ -237,7 +239,7 @@ const ICE_AGES = [
 ];
 const ICE_COLOR = "#b5e4f5", ICE_EDGE = "#5aa9c8";
 const PERIODS = [
-  { name: "Glacian Period",  start: 900, end: 830, color: "#7d9fe0", text: "#3c62ad" },
+  { name: "Glacian Period",  start: 900, end: 830, color: "#7d9fe0", text: "#3c62ad", tint: false },  // the frost band is its look
   { name: "Natalian Period", start: 830, end: 740, color: "#f0a35e", text: "#a8561c" }
 ];
 /* mass extinctions, drawn as dark hatched bands; fade: the band fades out upward (end not set) */
@@ -285,7 +287,8 @@ nodes.forEach(n => {
   n.marks = MARKERS.filter(m => m.on === n.name && m.time >= UNTIL && m.time < n.start);
 });
 /* ancestry highlight: the group, its parents back to the root, and endosymbiosis partners' lines too */
-let hoverNode = null, pinnedNode = null;
+let hoverNode = null, pinnedNode = null, traceOn = true;
+try { traceOn = localStorage.getItem("azurTrace") !== "off"; } catch (e) {}
 function lineage(n) {
   const set = new Set(), todo = [n];
   while (todo.length) { const m = todo.pop(); if (!m || set.has(m)) continue; set.add(m); todo.push(m.par, m.partnerNode); }
@@ -425,7 +428,7 @@ function render(c, v) {
   const lw = px => Math.max(px, 1.1 / zoom);            // keep lines visible when zoomed out
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
   c.fillStyle = BG; c.fillRect(0, 0, W, H);
-  const F = v.exporting ? null : (hoverNode || pinnedNode), LIN = F ? lineage(F) : null, DIM = 0.13;
+  const F = v.exporting || !traceOn ? null : (hoverNode || pinnedNode), LIN = F ? lineage(F) : null, DIM = 0.13;
   const aLine = n => !F || n === F ? 1 : DIM, aBox = n => !F || LIN.has(n) ? 1 : 0.25;
 
   /* --- world space --- */
@@ -434,6 +437,12 @@ function render(c, v) {
   EONS.forEach(e => {
     const top = Math.max(Y(e.end), 0), bot = Math.min(Y(e.start), WORLD_H);
     if (bot > top) { c.fillStyle = hexA(e.color, 0.07); c.fillRect(wx0, top, wx1 - wx0, bot - top); }
+  });
+  /* periods: their own faint tint replaces the eon's */
+  PERIODS.filter(p => p.tint !== false).forEach(p => {
+    const top = Math.max(Y(p.end), 0), bot = Math.min(Y(p.start), WORLD_H); if (bot <= top) return;
+    c.fillStyle = BG; c.fillRect(wx0, top, wx1 - wx0, bot - top);
+    c.fillStyle = hexA(p.color, 0.08); c.fillRect(wx0, top, wx1 - wx0, bot - top);
   });
   if (S.ART) {
     /* glaciations: a frosty band */
@@ -828,7 +837,7 @@ cv.addEventListener("pointerup", endPointer);
 cv.addEventListener("pointermove", e => {
   if (e.pointerType !== "mouse" || pointers.size) return;
   const r = cv.getBoundingClientRect(), n = nodeAt(e.clientX - r.left, e.clientY - r.top);
-  if (n !== hoverNode) { hoverNode = n; cv.style.cursor = n ? "pointer" : ""; requestDraw(); }
+  if (n !== hoverNode) { hoverNode = n; cv.style.cursor = n ? "pointer" : ""; if (traceOn) requestDraw(); }
 });
 cv.addEventListener("pointerleave", () => { if (hoverNode) { hoverNode = null; cv.style.cursor = ""; requestDraw(); } });
 cv.addEventListener("pointercancel", endPointer);
@@ -843,6 +852,16 @@ document.getElementById("zin").onclick = () => zoomAt(W / 2, H / 2, 1.35);
 document.getElementById("zout").onclick = () => zoomAt(W / 2, H / 2, 1 / 1.35);
 document.getElementById("fit").onclick = fit;
 document.getElementById("key").onclick = () => { legendOn = !legendOn; requestDraw(); };
+const traceBtn = document.getElementById("trace");
+function showTrace() {
+  traceBtn.classList.toggle("on", traceOn); traceBtn.setAttribute("aria-pressed", String(traceOn));
+  traceBtn.title = traceOn ? "Trace ancestry: on (click to turn off)" : "Trace ancestry: off (click to turn on)";
+}
+traceBtn.onclick = () => {
+  traceOn = !traceOn; try { localStorage.setItem("azurTrace", traceOn ? "on" : "off"); } catch (e) {}
+  showTrace(); requestDraw();
+};
+showTrace();
 const fullBtn = document.getElementById("full");
 if (!document.fullscreenEnabled) fullBtn.style.display = "none";
 fullBtn.onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else wrap.requestFullscreen().catch(() => {}); };
