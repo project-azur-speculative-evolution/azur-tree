@@ -705,10 +705,10 @@ function render(c, v) {
   TIME_STEPS.forEach(st => {
     const y = sy(st.from); if (y < 30 || y > H - 10) return;
     const below = SEGS.find(g => g.t0 === st.from), k = Math.round(st.px / (below ? below.px : BASE_PX));
-    c.font = `600 ${v.narrow ? 11 : 12}px ${FONT}`; c.textBaseline = "bottom"; c.textAlign = "left";
-    const txt = v.narrow ? `Time scale \u00d7${k} above this line` : `${fmtTime(st.from)} years ago: the time scale changes. Above this line, each million years gets ${k} times more room.`;
-    c.lineWidth = 4; c.strokeStyle = BG; c.strokeText(txt, nameX, y - 5);
-    c.fillStyle = "#4b5660"; c.fillText(txt, nameX, y - 5);
+    c.font = `italic 600 ${v.narrow ? 10 : 11}px ${FONT}`; c.textBaseline = "bottom"; c.textAlign = "left";
+    const txt = `Time scale \u00d7${k} above \u2191`;
+    c.lineWidth = 3; c.strokeStyle = BG; c.strokeText(txt, nameX, y - 4);
+    c.fillStyle = "#6b7780"; c.fillText(txt, nameX, y - 4);
   });
   if (!v.exporting) {
     /* which eon and era is in the middle of the screen */
