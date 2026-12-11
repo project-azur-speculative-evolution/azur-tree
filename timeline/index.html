@@ -14,6 +14,8 @@
   .segment { position: absolute; }
   .ice { border-radius: 3px; }
   .tick { position: absolute; height: 2px; background: #6b7780; }
+  .scale-notice { padding: 6px 10px; border: 2px dashed #9aa6ad; border-radius: 6px; color: #4f5b63; font-style: italic; }
+  .zoom-note { position: absolute; color: #2c8f9f; font-size: 12px; font-weight: 700; font-style: italic; line-height: 16px; white-space: nowrap; transform: translateX(-100%); }
   .tick-label { position: absolute; color: #4f5b63; font-size: 12px; line-height: 16px; white-space: nowrap; transform: translateX(-100%); }
   .name { position: absolute; left: 0; margin: 0; width: max-content; font-family: Oswald, "Arial Narrow", Arial, sans-serif; font-weight: 500; line-height: 1.15; text-transform: uppercase; letter-spacing: 0.02em; }
   .name-eon { font-size: 22px; }
@@ -45,6 +47,10 @@
   const START_AGE = 5100;           // First age shown, in millions of years ago
   const END_AGE = 640;              // Last age shown, in millions of years ago
   const TICK_EVERY = 100;           // Scale mark spacing, in millions of years
+  /* From ZOOM_FROM on, each million years gets ZOOM times more room (the busy late Protogene and after). */
+  const ZOOM_FROM = 900;            // in millions of years ago
+  const ZOOM = 4;
+  const ZOOM_TICK_EVERY = 20;       // scale mark spacing inside the zoomed part
 
   /* Names of eons, eras, periods and glaciations appear on the left side of the axis.
      Only EVENTS appear on the right side. */
@@ -121,8 +127,8 @@
     { age: 900, until: 830, about: true, title: "The ice returns", text: "*Aquasilvia* pulls carbon dioxide from the air, life's second sin. With the supercontinent breaking apart and life on land wearing down rock, Azur freezes again, though less severely than the first time. The glaciation promotes complexity and cooperation, and *Cyanostromians* gain ground in the plankton." },
     { age: 850, about: true, title: "The first multicellular *Xenotherians*", text: "Drifting, wavy mats of ***Tychovora*** (Lucky eaters) appear in the plankton and absorb whatever smaller plankton touches them." },
     { age: 830, about: true, title: "The Natalian begins", text: "The ice melts as the planet warms itself, and the first animal-like *Xenotherians* evolve from the floating mats. This birth gives the Natalian Period its name." },
-    { age: 760, about: true, title: "Multicellular decomposers", text: "Dead *Xenotherians* and *Cyanostromians* sinking to the seafloor give *Necrosedians* enough food to go multicellular. The first are ***Thanospeira*** (Death spirals)." },
-    { age: 750, until: 745, about: true, title: "The mats collapse", text: "Grazers, crawlers and the threads of *Thanospeira* break up the microbial mats that covered shallow seafloors for billions of years. The torn mats rot, and dead zones wipe out many Natalian lineages." },
+    { age: 760, about: true, title: "Multicellular decomposers", text: "The large dead bodies of Natalian *Xenotherians* and *Cyanostromians* reward cells that work together, and *Necrosedians* go truly multicellular. The first are ***Thanospeira*** (Death spirals), Azur's fungus-like decomposers." },
+    { age: 750, until: 745, about: true, title: "The End Natalian Extinction Event", text: "Weakened for millions of years by grazers, burrowing crawlers and, above all, the threads of *Thanospeira*, the microbial mats that covered shallow seafloors for billions of years break up and disappear. The torn mats rot, and dead zones finish off many Natalian lineages." },
     { age: 740, title: "The Plethorian Explosion", text: "Azur's equivalent of Earth's Cambrian explosion. The Protogene Eon ends, and the Multagene Eon begins." }
   ];
 
@@ -288,7 +294,9 @@
     const laneStep = lanes > MIN_LANES ? 4 : (narrow ? 5 : 6);
     const firstLane = iceX + iceWidth + (narrow ? 5 : 6);
     const itemX = firstLane + laneStep * (lanes - 1) + (narrow ? 11 : 14);
-    const y = age => top + (START_AGE - age) * PX_PER_MILLION_YEARS;
+    const y = age => age >= ZOOM_FROM
+      ? top + (START_AGE - age) * PX_PER_MILLION_YEARS
+      : top + (START_AGE - ZOOM_FROM) * PX_PER_MILLION_YEARS + (ZOOM_FROM - age) * PX_PER_MILLION_YEARS * ZOOM;
 
     let nameBottom = 0;
     names.forEach(name => {
@@ -325,7 +333,10 @@
       if (segment) segment.style.boxShadow = `inset 0 0 0 1px ${ICE_EDGE}`;
     });
 
-    for (let age = START_AGE; age > END_AGE; age -= TICK_EVERY) {
+    const ticks = [];
+    for (let age = START_AGE; age >= ZOOM_FROM; age -= TICK_EVERY) ticks.push(age);
+    for (let age = ZOOM_FROM - ZOOM_TICK_EVERY; age > END_AGE; age -= ZOOM_TICK_EVERY) ticks.push(age);
+    ticks.forEach(age => {
       const tick = addElement("div", "tick");
       tick.style.left = `${spineX - 10}px`;
       tick.style.top = `${y(age) - 1}px`;
@@ -342,9 +353,27 @@
       const covered = names.some(name =>
         name.top < y(age) + 10 && name.bottom > y(age) - 10 && name.right > labelLeft - 6);
       if (covered) label.style.visibility = "hidden";
-    }
+    });
 
-    const items = EVENTS.map(event => {
+    /* where the scale changes: a short note on the left */
+    const zoomY = y(ZOOM_FROM);
+    const note = addElement("div", "zoom-note", narrow ? `\u00d7${ZOOM} below` : `Below: ${ZOOM}\u00d7 more room`);
+    note.style.left = `${spineX - 13}px`; note.style.top = `${zoomY - 24}px`;
+    timeline.appendChild(note);
+
+    /* the scale notice sits in the event column where the scale changes, just before the events there */
+    const notice = { age: ZOOM_FROM, notice: true };
+    const at = EVENTS.findIndex(event => event.age <= ZOOM_FROM);
+    const shown = [...EVENTS.slice(0, at), notice, ...EVENTS.slice(at)];
+    const items = shown.map(event => {
+      if (event.notice) {
+        const element = addElement("article", "item scale-notice",
+          `The time scale changes here. From ${formatAge(ZOOM_FROM)} years ago on, each million years gets ${ZOOM} times more room.`);
+        element.style.left = `${itemX}px`;
+        element.style.width = `calc(100% - ${itemX + 6}px)`;
+        timeline.appendChild(element);
+        return { event, element, color: "#9aa6ad", height: element.offsetHeight, wanted: y(event.age) - 11 };
+      }
       const color = eonColor(event.age);
       const element = addElement("article", "item");
       element.style.left = `${itemX}px`;
@@ -385,6 +414,7 @@
       line.setAttribute("fill", "none");
       line.setAttribute("stroke", item.color);
       line.setAttribute("stroke-width", "3");
+      if (item.event.notice) line.setAttribute("stroke-dasharray", "6 4");
       svg.appendChild(line);
     });
 
