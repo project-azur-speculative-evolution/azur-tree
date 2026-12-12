@@ -658,7 +658,7 @@ function render(c, v) {
     c.fillStyle = st.fill; roundRect(c, bx, by, BOX_W, BOX_H, 8); c.fill(); c.restore();
     c.fillStyle = st.text; c.textAlign = "center"; c.textBaseline = "alphabetic";
     fitText(c, n.name, BOX_W - 16, 21, 700, "italic"); c.fillText(n.name, n.x, by + 28);
-    fitText(c, n.meaning, BOX_W - 16, 15, 400, ""); c.globalAlpha = 0.92; c.fillText(n.meaning, n.x, by + 50); c.globalAlpha = 1;
+    fitText(c, n.meaning, BOX_W - 16, 15, 400, ""); { const a = c.globalAlpha; c.globalAlpha = a * 0.92; c.fillText(n.meaning, n.x, by + 50); c.globalAlpha = a; }
     n.hit = { x0: Math.min(bx, n.x - IMG_W / 2), x1: Math.max(bx + BOX_W, n.x + IMG_W / 2), y0: y - DOT_R - 2, y1: by + BOX_H };
   });
   c.globalAlpha = 1;
@@ -711,17 +711,19 @@ function render(c, v) {
     c.fillStyle = "#6b7780"; c.fillText(txt, nameX, y - 4);
   });
   if (!v.exporting) {
-    /* which eon and era is in the middle of the screen */
+    /* which eon, era and period is in the middle of the screen */
     const tMid = Math.min(T_BOTTOM, Math.max(T_TOP, tAt((H / 2 - ty) / zoom)));
-    const eon = EONS.find(e => tMid <= e.start && tMid > e.end), era = ERAS.find(e => tMid <= e.start && tMid > e.end);
+    const eon = EONS.find(e => tMid <= e.start && tMid > e.end), era = ERAS.find(e => tMid <= e.start && tMid > e.end),
+          per = PERIODS.find(p => tMid <= p.start && tMid > p.end);
     if (eon) {
-      const txt = (era || eon).name.toUpperCase();
+      const txt = (era || eon).name.toUpperCase(), ptxt = per ? "  \u00b7  " + per.name.toUpperCase() : "";
       c.font = `500 ${v.narrow ? 11 : 13}px ${HEAD}`; c.textBaseline = "middle";
-      const w = c.measureText(txt).width + 26;
+      const tw = c.measureText(txt).width, w = tw + c.measureText(ptxt).width + 26;
       c.fillStyle = "rgba(255,255,255,0.94)"; c.strokeStyle = "#d5dbe0"; c.lineWidth = 1;
       roundRect(c, nameX - 4, 10, w, 26, 13); c.fill(); c.stroke();
       c.fillStyle = (era || eon).color; c.beginPath(); c.arc(nameX + 8, 23, 4.5, 0, Math.PI * 2); c.fill();
       c.fillStyle = "#2f4a52"; c.fillText(txt, nameX + 18, 23.5);
+      if (per) { c.fillStyle = per.text; c.fillText(ptxt, nameX + 18 + tw, 23.5); }
     }
   }
 
