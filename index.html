@@ -31,6 +31,12 @@
   #card p { margin: 4px 0; }
   #card a { color: #226e93; font-weight: 600; text-decoration: none; }
   #card a:hover { text-decoration: underline; }
+  #card.wide { max-width: 360px; max-height: calc(100% - 20px); overflow-y: auto; }
+  #card .pic { display: block; max-width: 100%; max-height: 120px; margin: 4px auto 8px; }
+  #card table.facts { width: 100%; border-collapse: collapse; margin: 6px 0 8px; font-size: 12.5px; }
+  #card table.facts td { padding: 3px 6px; border-top: 1px solid #e3e7ea; vertical-align: top; }
+  #card table.facts td:first-child { color: #4f5b63; font-weight: 600; white-space: nowrap; width: 1%; }
+  #card h4 { margin: 10px 0 2px; font-size: 13.5px; color: #2f4a52; border-bottom: 1px solid #e3e7ea; padding-bottom: 2px; }
   #card .close { position: absolute; top: 6px; right: 8px; border: 0; background: none; font-size: 18px; color: #6b7780; cursor: pointer; }
   #shot { position: absolute; inset: 0; background: rgba(20,26,31,0.75); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 16px; box-sizing: border-box; }
   #shot[hidden] { display: none; }
@@ -178,7 +184,23 @@ const GROUPS = [
     species: "Saprocyta primaeva", speciesPage: true, note: "Decomposers with a silicone coat. They began when small Meiophagians invaded a Methanophagian host." },
   { name: "Psammothecia", extant: true,  rank: "Clade",   domain: "Necrosedia", meaning: "Sand shells", start: 2000, parent: "Necrosedia", side: "right", col: 13,
     species: "Arenotheca gigantea", speciesPage: true, note: "Giant single cells that build shells from seafloor grains." },
-  { name: "Thanospeira", extant: true,   rank: "Kingdom", domain: "Necrosedia", meaning: "Death spirals", start: 760, parent: "Necrosedia", side: "right", col: 12, species: "Helicopyrgus purpureus", note: "The first multicellular Necrosedians. They mostly stay in one place and feed on the dead." }
+  { name: "Thanospeira", extant: true,   rank: "Kingdom", domain: "Necrosedia", meaning: "Death spirals", start: 760, parent: "Necrosedia", side: "right", col: 12, species: "Helicopyrgus purpureus", note: "The first multicellular Necrosedians. They mostly stay in one place and feed on the dead.",
+    info: {
+      facts: [["Domain", "*Necrosedia* (Death-dwellers)"], ["Status", "Extant"], ["Way of life", "Decomposers; mostly stay in one place"],
+              ["Food", "Only the dead: sinking plankton, old microbial mats, dead bodies"],
+              ["Size", "Networks from microscopic to meters across; Natalian spore towers a few millimeters to about 1 centimeter (0.4 inches) tall"],
+              ["Earth equivalent", "Fungi and molds"]],
+      sections: [
+        ["Overview", "*Thanospeira* (Death spirals) is a kingdom of multicellular Necrosedians, the first in their domain. Its members feed only on the dead and spend their lives in one place. They are Azur's closest equivalent of Earth's fungi."],
+        ["Origin", "During the Glacian, dead plankton rained onto the seafloor as marine snow, and Necrosedians multiplied on it. Some formed loose chains of cells that split but never fully separated. In the late Natalian, about 760 million years ago, the large dead bodies of the first animal-like Xenotherians and of Aquasilvians gave cells that shared the work a big advantage, and true multicellularity appeared. This came about 90 million years after the Xenotherians went multicellular."],
+        ["Body", "A Thanospeiran is a network of fine threads, each a row of cells. Every cell has its own silicone coat, its own paranucleus, the cluster that holds its DNA, and its own paraorganelles, the tiny partner cells that work as its organs. Small pores in the walls between cells let digested food flow along the thread; when a cell dies, its pores pinch shut, so the thread loses only that one cell. Cells specialize in feeding, carrying food, building towers or making spores. The thread coats are about as thin as a wavelength of light, which gives them a faint rainbow sheen, like oil on water."],
+        ["Life", "Most of the network stays hidden a few millimeters to a few centimeters below the seafloor, where the food is: marine snow settles on the surface, and under a microbial mat lie its old, dead layers. When a large body sinks nearby, threads grow up out of the mud and spread over it in a visible bloom. They digest it from the outside and absorb what dissolves."],
+        ["Spore tower", "As the body is digested, a tower grows where the threads gather: a glossy, see-through silicone shell around a central column of cells stiffened with silica. A row of slits spirals up its side. When the meal is used up, the slits open from the bottom up, so the spores leave at different heights and drift off in different directions. The threads over the body then die off and their material is recycled into the network in the mud. The empty tower shell stays behind until it topples."],
+        ["Reproduction", "Each spore is a single cell in its own tiny silicone coat, so it can drift for a long time. After landing, spores crawl like their single-celled ancestors, sometimes meet back to back to trade DNA, and grow into a new network. Broken pieces of a network can also grow on by themselves."],
+        ["Impact", "By digesting the dead layers beneath the microbial mats, Thanospeirans loosened the mats' grip on the seafloor. They were the biggest cause of the mat collapse behind the End-Natalian Extinction Event."],
+        ["Name", "From Greek thanatos, \"death\", and speira, \"coil, spiral\", for the spiral of slits that runs up its spore towers."]],
+      story: { label: "The Natalian Period", url: "https://sites.google.com/view/project-azur/the-first-three-eons/protogene/natalian-period" }
+    } }
 ];
 
 /* ===== MARKERS: events on a lineage that are not new groups ===== */
@@ -889,9 +911,19 @@ function clickAt(sx, sy) {
   if (par) html += `<p>${n.partner ? "Host" : "Branched from"}: <i>${esc(par.name)}</i></p>`;
   if (n.species) html += `<p>Early member: ${n.speciesLink ? `<a href="${esc(n.speciesLink)}" target="_blank" rel="noopener"><i>${esc(n.species)}</i></a>` : `<i>${esc(n.species)}</i>`}</p>`;
   if (n.partner) html += `<p>Partner: <i>${esc(n.partner)}</i> (endosymbiosis)</p>`;
-  if (n.note) html += `<p>${esc(n.note)}</p>`;
+  if (n.note && !n.info) html += `<p>${esc(n.note)}</p>`;
+  if (n.info) {
+    const rich = t => esc(t).replace(/\*([^*]+)\*/g, "<i>$1</i>");
+    if (imgs[n.name]) html += `<img class="pic" src="${esc(imgs[n.name].src)}" alt="${esc(n.species || n.name)}">`;
+    if (n.info.facts) html += `<table class="facts">${n.info.facts.map(([k, v]) => `<tr><td>${esc(k)}</td><td>${rich(v)}</td></tr>`).join("")}</table>`;
+    (n.info.sections || []).forEach(([h, t]) => { html += `<h4>${esc(h)}</h4><p>${rich(t)}</p>`; });
+    if (n.info.story) html += `<p style="margin-top:10px"><a href="${esc(n.info.story.url)}" target="_blank" rel="noopener">Read its story: ${esc(n.info.story.label)} &rarr;</a></p>`;
+  }
   if (n.link) html += `<p><a href="${esc(n.link)}" target="_blank" rel="noopener">Open in the Encyclopedia &rarr;</a></p>`;
-  card.innerHTML = html; card.hidden = false; card.style.left = (axisW() + 10) + "px";
+  card.innerHTML = html; card.hidden = false; card.classList.toggle("wide", !!n.info); card.scrollTop = 0;
+  const room = W - axisW() - 20;   /* on a phone a wide card covers the tree area instead of running off the screen */
+  if (n.info && room < 370) { card.style.left = "6px"; card.style.maxWidth = `calc(100% - 12px)`; }
+  else { card.style.left = (axisW() + 10) + "px"; card.style.maxWidth = ""; }
   card.querySelector(".close").onclick = () => { card.hidden = true; pinnedNode = null; requestDraw(); };
 }
 
