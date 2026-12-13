@@ -33,6 +33,13 @@
   #card a:hover { text-decoration: underline; }
   #card.wide { max-width: 360px; max-height: calc(100% - 20px); overflow-y: auto; }
   #card .pic { display: block; max-width: 100%; max-height: 120px; margin: 4px auto 8px; }
+  #card .scale img { display: block; width: 100%; border-radius: 6px; margin: 6px 0 2px; border: 1px solid #e3e7ea; }
+  #card .cap { font-size: 11px; color: #6b7780; margin: 0 0 6px; text-align: center; }
+  #card .gallery { display: flex; gap: 8px; margin: 6px 0 8px; }
+  #card .gallery figure { flex: 1; margin: 0; text-align: center; }
+  #card .gallery img { width: 100%; height: 90px; object-fit: contain; }
+  #card .gallery figcaption { font-size: 11.5px; line-height: 1.35; color: #2f4a52; }
+  #card .gallery figcaption span { color: #6b7780; }
   #card table.facts { width: 100%; border-collapse: collapse; margin: 6px 0 8px; font-size: 12.5px; }
   #card table.facts td { padding: 3px 6px; border-top: 1px solid #e3e7ea; vertical-align: top; }
   #card table.facts td:first-child { color: #4f5b63; font-weight: 600; white-space: nowrap; width: 1%; }
@@ -63,6 +70,7 @@
   <div id="card" hidden></div>
   <div id="shot" hidden></div>
 </div>
+<script src="cards.js?v=1"></script>
 <script>
 /* =====================================================================
    AZUR TREE OF LIFE
@@ -96,11 +104,7 @@ const SETTINGS = {
    partner = a second lineage that joined through endosymbiosis (dashed line from its box)
    species = an early member of the group (shown on the card as "Early member"); its picture is images/<genus>-<first two letters of species>-tree.webp (or .png)
              groups without a species use images/<group>-xx-tree
-   link    = only needed if the group's page breaks the usual pattern. Normally the page sits right under the
-             group's kingdom (or domain), e.g. encyclopedia/omnisedia/xenotheria/minovenatoria
-   speciesPage = true when that species has its own page under the group's page (older pages, before 2026-11-30)
-   genusPage = true when the species is described on its genus page (every early member from 2026-11-30 on);
-             the genus page sits under the group's kingdom (or domain), like the clades
+   info    = the group's full card (Wikipedia-style article); kept in cards.js, keyed by group name
    extant  = true when the group's line still lives on past its last branch today; its line then goes on a little
              and ends in an arrow marked "Extant". When a branch sits right above it in the same column, the
              early members fork off to the side near the group's own base instead: left, or right with
@@ -117,36 +121,35 @@ const SETTINGS = {
    More steps can be added, e.g. { from: 66, px: 40 } for 40 pixels per million years in the last 66 million. */
 const TIME_STEPS = [{ from: 850, px: 20 }];
 const BASE_PX = 1;
-const SITE = "https://sites.google.com/view/project-azur/";
 const GROUPS = [
   { name: "Protovidea",    rank: "Ancestor", domain: "Protovidea", meaning: "The first to see", start: 3800, col: 4,
-    note: "The last universal common ancestor of all life on Azur.", link: SITE + "the-first-three-eons/primomundus" },
+    note: "The last universal common ancestor of all life on Azur." },
 
   { name: "Heliosedia", extant: true,    rank: "Domain",  domain: "Heliosedia", meaning: "Light-dwellers", start: 3700, parent: "Protovidea", side: "left", col: 1,
-    species: "Parvuscula heliopigmentum", speciesPage: true, note: "Simple single cells, named for their early life near the sunlit surface." },
+    species: "Parvuscula heliopigmentum", note: "Simple single cells, named for their early life near the sunlit surface." },
   { name: "Photophagia", extant: true,   rank: "Kingdom", domain: "Heliosedia", meaning: "Light consumers", start: 2900, parent: "Heliosedia", side: "left", col: 0,
-    species: "Photobulbia magnaoxygena", speciesPage: true, note: "The first true photosynthesizers. Their oxygen changed the planet." },
+    species: "Photobulbia magnaoxygena", note: "The first true photosynthesizers. Their oxygen changed the planet." },
   { name: "Meiophagia", extant: true,    rank: "Kingdom", domain: "Heliosedia", meaning: "Lesser consumers", start: 2950, parent: "Heliosedia", side: "right", col: 2,
-    species: "Venatropha prima", speciesPage: true, note: "The first active predators, hunting other cells." },
+    species: "Venatropha prima", note: "The first active predators, hunting other cells." },
 
   { name: "Bathosedia", extant: true,    rank: "Domain",  domain: "Bathosedia", meaning: "Deep-dwellers", start: 3700, parent: "Protovidea", side: "right", col: 7,
-    species: "Thiovulcanus pusillus", speciesLink: SITE + "encyclopedia/bathosedia/thiovulcanus-p", note: "Simple single cells that live off chemical energy, often in extreme places." },
+    species: "Thiovulcanus pusillus", note: "Simple single cells that live off chemical energy, often in extreme places." },
   { name: "Sulfurphagia", extant: true,  rank: "Kingdom", domain: "Bathosedia", meaning: "Sulfur consumers", start: 3200, parent: "Bathosedia", side: "left", col: 6,
     species: "Solfatarella purpurea", note: "Cells that get their energy from sulfur compounds." },
   { name: "Methanophagia", extant: true, rank: "Kingdom", domain: "Bathosedia", meaning: "Methane consumers", start: 3200, parent: "Bathosedia", side: "right", col: 12,
-    species: "Methanarcha simplex", speciesPage: true, note: "Cells that get their energy from methane." },
+    species: "Methanarcha simplex", note: "Cells that get their energy from methane." },
   { name: "Nitrophagia", extant: true,   rank: "Kingdom", domain: "Bathosedia", meaning: "Nitrogen consumers", start: 3200, parent: "Bathosedia", side: "right", col: 13.2,
-    species: "Nitrophyx minor", speciesPage: true, note: "Cells that get their energy from nitrogen compounds such as ammonia." },
+    species: "Nitrophyx minor", note: "Cells that get their energy from nitrogen compounds such as ammonia." },
 
   { name: "Omnisedia", extant: true,     rank: "Domain",  domain: "Omnisedia", meaning: "All-dwellers", start: 2500, parent: "Meiophagia", side: "right", col: 2,
     partner: "Sulfurphagia", partnerLabel: "Meiophagia-Sulfurphagia endosymbiosis",
-    species: "Megalocyta vorax", speciesPage: true, note: "Complex cells with a nucleus. They began when a Meiophagian swallowed a Sulfurphagian that survived inside it." },
+    species: "Megalocyta vorax", note: "Complex cells with a nucleus. They began when a Meiophagian swallowed a Sulfurphagian that survived inside it." },
   { name: "Xenotheria", extant: true,    rank: "Kingdom", domain: "Omnisedia", meaning: "Alien beasts", start: 2300, parent: "Omnisedia", side: "right", col: 5,
-    species: "Vorocyta coccinea", speciesPage: true, note: "Omnisedians that lost their silica rods. They get their food from other organisms." },
+    species: "Vorocyta coccinea", note: "Omnisedians that lost their silica rods. They get their food from other organisms." },
   { name: "Minovenatoria", extant: true, rank: "Clade",   domain: "Omnisedia", meaning: "Small hunters", start: 2200, parent: "Xenotheria", side: "right", col: 6.2,
-    species: "Amorphothera velox", speciesPage: true, note: "Single-celled Xenotherians that move and feed using Minopods." },
+    species: "Amorphothera velox", note: "Single-celled Xenotherians that move and feed using Minopods." },
   { name: "Tychovora", endsAt: 790, fadeFrom: 802, rank: "Clade",   domain: "Omnisedia", meaning: "Lucky eaters", start: 850, parent: "Xenotheria", side: "right", col: 5,
-    species: "Tychoplax volvens", speciesPage: true, note: "The clade of all multicellular Xenotherians." },
+    species: "Tychoplax volvens", note: "The clade of all multicellular Xenotherians." },
   { name: "Calycomorpha", livesOn: true, rank: "Clade",   domain: "Omnisedia", meaning: "Cup-bodies", start: 830, parent: "Tychovora", side: "right", col: 11.3,
     species: "Eremosolen munitus", note: "Sponge-like Tychovorans with no symmetry. Their cup- or vase-shaped bodies filter food from the water." },
   { name: "Fractamorpha", endsAt: 750, fadeFrom: 790, rank: "Clade", domain: "Omnisedia", meaning: "Fractal-bodies", start: 830, parent: "Tychovora", side: "left", col: 4.2,
@@ -167,9 +170,9 @@ const GROUPS = [
     species: "Nephelospira levis", note: "Spiramorphans with a gas-filled sac that lets them float." },
   { name: "Cyanostromia", extant: true,  rank: "Kingdom", domain: "Omnisedia", meaning: "Blue mats", start: 2000, parent: "Omnisedia", side: "left", col: 2,
     partner: "Photophagia", partnerLabel: "Photophagia-Omnisedia endosymbiosis",
-    species: "Octocyta marina", note: "Omnisedians that make their own food. They took in Photophagians, which became their azuroplasts.", speciesPage: true },
+    species: "Octocyta marina", note: "Omnisedians that make their own food. They took in Photophagians, which became their azuroplasts." },
   { name: "Aquasilvia", extant: true,    rank: "Clade",   domain: "Omnisedia", meaning: "Water forests", start: 1000, parent: "Cyanostromia", side: "left", col: 2,
-    species: "Azurodictyon primigenium", speciesLink: SITE + "encyclopedia/omnisedia/cyanostromia/aquasilvia/azurodictyon", note: "Multicellular autotrophs with bodies of specialized cells. The first multicellular life on Azur." },
+    species: "Azurodictyon primigenium", note: "Multicellular autotrophs with bodies of specialized cells. The first multicellular life on Azur." },
   { name: "Pontocladia", livesOn: true,  rank: "Clade",   domain: "Omnisedia", meaning: "Sea branches", start: 840, parent: "Aquasilvia", side: "left", col: 1,
     species: "Thalassopyrgus solus", note: "Aquasilvians with the first tissue layers: a skin of light-catching cells over a pale core that stores and carries food." },
   { name: "Entohyalia", livesOn: true,   rank: "Clade",   domain: "Omnisedia", meaning: "Glass cores", start: 760, parent: "Pontocladia", side: "right", col: 2,
@@ -181,26 +184,10 @@ const GROUPS = [
 
   { name: "Necrosedia", extant: true,    rank: "Domain",  domain: "Necrosedia", meaning: "Death-dwellers", start: 2500, parent: "Methanophagia", side: "right", col: 12,
     partner: "Meiophagia", partnerLabel: "Meiophagia-Methanophagia endosymbiosis",
-    species: "Saprocyta primaeva", speciesPage: true, note: "Decomposers with a silicone coat. They began when small Meiophagians invaded a Methanophagian host." },
+    species: "Saprocyta primaeva", note: "Decomposers with a silicone coat. They began when small Meiophagians invaded a Methanophagian host." },
   { name: "Psammothecia", extant: true,  rank: "Clade",   domain: "Necrosedia", meaning: "Sand shells", start: 2000, parent: "Necrosedia", side: "right", col: 13,
-    species: "Arenotheca gigantea", speciesPage: true, note: "Giant single cells that build shells from seafloor grains." },
-  { name: "Thanospeira", extant: true,   rank: "Kingdom", domain: "Necrosedia", meaning: "Death spirals", start: 760, parent: "Necrosedia", side: "right", col: 12, species: "Helicopyrgus purpureus", note: "The first multicellular Necrosedians. They mostly stay in one place and feed on the dead.",
-    info: {
-      facts: [["Domain", "*Necrosedia* (Death-dwellers)"], ["Status", "Extant"], ["Way of life", "Decomposers; mostly stay in one place"],
-              ["Food", "Only the dead: sinking plankton, old microbial mats, dead bodies"],
-              ["Size", "Networks from microscopic to meters across; Natalian spore towers a few millimeters to about 1 centimeter (0.4 inches) tall"],
-              ["Earth equivalent", "Fungi and molds"]],
-      sections: [
-        ["Overview", "*Thanospeira* (Death spirals) is a kingdom of multicellular Necrosedians, the first in their domain. Its members feed only on the dead and spend their lives in one place. They are Azur's closest equivalent of Earth's fungi."],
-        ["Origin", "During the Glacian, dead plankton rained onto the seafloor as marine snow, and Necrosedians multiplied on it. Some formed loose chains of cells that split but never fully separated. In the late Natalian, about 760 million years ago, the large dead bodies of the first animal-like Xenotherians and of Aquasilvians gave cells that shared the work a big advantage, and true multicellularity appeared. This came about 90 million years after the Xenotherians went multicellular."],
-        ["Body", "A Thanospeiran is a network of fine threads, each a row of cells. Every cell has its own silicone coat, its own paranucleus, the cluster that holds its DNA, and its own paraorganelles, the tiny partner cells that work as its organs. Small pores in the walls between cells let digested food flow along the thread; when a cell dies, its pores pinch shut, so the thread loses only that one cell. Cells specialize in feeding, carrying food, building towers or making spores. The thread coats are about as thin as a wavelength of light, which gives them a faint rainbow sheen, like oil on water."],
-        ["Life", "Most of the network stays hidden a few millimeters to a few centimeters below the seafloor, where the food is: marine snow settles on the surface, and under a microbial mat lie its old, dead layers. When a large body sinks nearby, threads grow up out of the mud and spread over it in a visible bloom. They digest it from the outside and absorb what dissolves."],
-        ["Spore tower", "As the body is digested, a tower grows where the threads gather: a glossy, see-through silicone shell around a central column of cells stiffened with silica. A row of slits spirals up its side. When the meal is used up, the slits open from the bottom up, so the spores leave at different heights and drift off in different directions. The threads over the body then die off and their material is recycled into the network in the mud. The empty tower shell stays behind until it topples."],
-        ["Reproduction", "Each spore is a single cell in its own tiny silicone coat, so it can drift for a long time. After landing, spores crawl like their single-celled ancestors, sometimes meet back to back to trade DNA, and grow into a new network. Broken pieces of a network can also grow on by themselves."],
-        ["Impact", "By digesting the dead layers beneath the microbial mats, Thanospeirans loosened the mats' grip on the seafloor. They were the biggest cause of the mat collapse behind the End-Natalian Extinction Event."],
-        ["Name", "From Greek thanatos, \"death\", and speira, \"coil, spiral\", for the spiral of slits that runs up its spore towers."]],
-      story: { label: "The Natalian Period", url: "https://sites.google.com/view/project-azur/the-first-three-eons/protogene/natalian-period" }
-    } }
+    species: "Arenotheca gigantea", note: "Giant single cells that build shells from seafloor grains." },
+  { name: "Thanospeira", extant: true,   rank: "Kingdom", domain: "Necrosedia", meaning: "Death spirals", start: 760, parent: "Necrosedia", side: "right", col: 12, species: "Helicopyrgus purpureus", note: "The first multicellular Necrosedians. They mostly stay in one place and feed on the dead." }
 ];
 
 /* ===== MARKERS: events on a lineage that are not new groups ===== */
@@ -316,28 +303,8 @@ function lineage(n) {
   while (todo.length) { const m = todo.pop(); if (!m || set.has(m)) continue; set.add(m); todo.push(m.par, m.partnerNode); }
   return set;
 }
-/* Encyclopedia pages (owner's rule, 2026-11-30): pages nest only down to the kingdom.
-   Domain: encyclopedia/<domain>. Kingdom: encyclopedia/<domain>/<kingdom>.
-   Every clade or genus sits directly under its kingdom, however deep it is in the tree:
-   encyclopedia/<domain>/<kingdom>/<clade or genus>; with no kingdom, directly under its domain.
-   Older pages that sit deeper keep their own path through link / speciesLink. */
-const slug = t => t.toLowerCase().trim().replace(/\s+/g, "-");
-function pagePath(g) {
-  if (g.rank === "Domain") return slug(g.name);
-  let a = byName[g.parent];
-  while (a && a.domain === g.domain && a.rank !== "Kingdom" && a.rank !== "Domain") a = byName[a.parent];
-  return (a && a.domain === g.domain ? pagePath(a) + "/" : "") + slug(g.name);
-}
-nodes.forEach(n => {
-  if (!n.link) n.link = SITE + "encyclopedia/" + pagePath(n);
-  if (n.species && n.speciesPage) n.speciesLink = n.link + "/" + slug(n.species);
-  /* genusPage: the early member is described on its genus page, which sits beside the group's page
-     (under the same kingdom, or domain) - the rule for every early member added from 2026-11-30 on */
-  if (n.species && n.genusPage && !n.speciesLink) {
-    const home = n.rank === "Domain" || n.rank === "Kingdom" ? n.link : n.link.slice(0, n.link.lastIndexOf("/"));
-    n.speciesLink = home + "/" + slug(n.species.split(" ")[0]);
-  }
-});
+/* cards: each group's article lives in cards.js */
+nodes.forEach(n => { if (typeof CARDS !== "undefined" && CARDS[n.name]) n.info = CARDS[n.name]; });
 /* time -> pixels: the time axis is stretched where TIME_STEPS say so */
 const SEGS = (() => {
   const st = [...TIME_STEPS].sort((a, b) => a.from - b.from), segs = []; let t0 = 0;
@@ -909,17 +876,18 @@ function clickAt(sx, sy) {
   html += `<p>Appeared about ${esc(fmtTime(n.start))} years ago.</p>`;
   const par = byName[n.parent];
   if (par) html += `<p>${n.partner ? "Host" : "Branched from"}: <i>${esc(par.name)}</i></p>`;
-  if (n.species) html += `<p>Early member: ${n.speciesLink ? `<a href="${esc(n.speciesLink)}" target="_blank" rel="noopener"><i>${esc(n.species)}</i></a>` : `<i>${esc(n.species)}</i>`}</p>`;
+  if (n.species) html += `<p>Early member: <i>${esc(n.species)}</i></p>`;
   if (n.partner) html += `<p>Partner: <i>${esc(n.partner)}</i> (endosymbiosis)</p>`;
   if (n.note && !n.info) html += `<p>${esc(n.note)}</p>`;
   if (n.info) {
     const rich = t => esc(t).replace(/\*([^*]+)\*/g, "<i>$1</i>");
-    if (imgs[n.name]) html += `<img class="pic" src="${esc(imgs[n.name].src)}" alt="${esc(n.species || n.name)}">`;
+    if (n.info.scale) html += `<a class="scale" href="${esc(n.info.scale)}" target="_blank" rel="noopener" title="Open full size"><img src="${esc(n.info.scale)}" alt="Scale picture of ${esc(n.name)}"></a><p class="cap">Tap or click to enlarge.</p>`;
+    else if (n.info.gallery) html += `<div class="gallery">${n.info.gallery.map(g => `<figure><img src="${esc(g.img)}" alt="${esc(g.name)}"><figcaption><i>${esc(g.name)}</i><br>${esc(g.common)}<br><span>${esc(g.size)}</span></figcaption></figure>`).join("")}</div>`;
+    else if (imgs[n.name]) html += `<img class="pic" src="${esc(imgs[n.name].src)}" alt="${esc(n.species || n.name)}">`;
     if (n.info.facts) html += `<table class="facts">${n.info.facts.map(([k, v]) => `<tr><td>${esc(k)}</td><td>${rich(v)}</td></tr>`).join("")}</table>`;
     (n.info.sections || []).forEach(([h, t]) => { html += `<h4>${esc(h)}</h4><p>${rich(t)}</p>`; });
     if (n.info.story) html += `<p style="margin-top:10px"><a href="${esc(n.info.story.url)}" target="_blank" rel="noopener">Read its story: ${esc(n.info.story.label)} &rarr;</a></p>`;
   }
-  if (n.link) html += `<p><a href="${esc(n.link)}" target="_blank" rel="noopener">Open in the Encyclopedia &rarr;</a></p>`;
   card.innerHTML = html; card.hidden = false; card.classList.toggle("wide", !!n.info); card.scrollTop = 0;
   const room = W - axisW() - 20;   /* on a phone a wide card covers the tree area instead of running off the screen */
   if (n.info && room < 370) { card.style.left = "6px"; card.style.maxWidth = `calc(100% - 12px)`; }
