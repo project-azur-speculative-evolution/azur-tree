@@ -82,7 +82,7 @@
 /* Settings come from the end of the link, for example
    .../azur-tree/?show=Omnisedia,Xenotheria,Minovenatoria&until=2050
    show  = which groups to show (all of them if left out)
-   until = youngest time shown, in millions of years ago (740 if left out)
+   until = youngest time shown, in millions of years ago (683, the end of the Plethorian, if left out)
    from  = oldest time shown (automatic if left out)
    cut=1 = each line ends at its own dot or its last shown branch: nothing runs on,
            no Extant arrows, no fading and no daggers for later deaths (no spoilers) */
@@ -90,7 +90,7 @@ const params = new URLSearchParams(location.search);
 const SETTINGS = {
   SHOW: params.get("show") ? params.get("show").split(",").map(x => x.trim()).filter(Boolean) : "all",
   FROM: params.get("from") ? +params.get("from") : null,
-  UNTIL: params.get("until") ? +params.get("until") : 740,
+  UNTIL: params.get("until") ? +params.get("until") : 683,
   SCALE: params.get("scale") ? +params.get("scale") : 1,   // overall size of the time axis (1 = normal; smaller only for picture exports)
   IMAGE_PATH: "images/",       // pictures live in the images folder next to this file
   LEGEND: params.get("legend") !== "0",
@@ -249,8 +249,11 @@ const ICE_AGES = [
 const ICE_COLOR = "#b5e4f5", ICE_EDGE = "#5aa9c8";
 const PERIODS = [
   { name: "Glacian Period",  start: 900, end: 830, color: "#7d9fe0", text: "#3c62ad", tint: false },  // the frost band is its look
-  { name: "Natalian Period", start: 830, end: 740, color: "#f0a35e", text: "#a8561c" }
+  { name: "Natalian Period", start: 830, end: 740, color: "#f0a35e", text: "#a8561c" },
+  { name: "Plethorian Period", start: 740, end: 683, color: "#79c26e", text: "#3f8a3a" }
 ];
+/* the tree's lineages are filled in up to here; above it the time scale runs on, empty, to UNTIL */
+const FILLED_TO = 740;
 /* mass extinctions, drawn as dark hatched bands; fade: the band fades out upward (end not set) */
 const EXTINCTIONS = [
   { name: "Late Primomundus Mass Extinction", start: 2690, end: 2640, fade: true },
@@ -478,9 +481,9 @@ function render(c, v) {
     c.fillStyle = hexA(p.color, 0.7); c.fillRect(wx0, y - lw(1) / 2, wx1 - wx0, lw(1));
   }));
   EONS.forEach(e => { const y = Y(e.start); if (y > 0 && y < WORLD_H) { c.fillStyle = hexA(e.color, 0.35); c.fillRect(wx0, y - lw(1) / 2, wx1 - wx0, lw(1)); } });
-  if (UNTIL === 740) {
+  if (UNTIL <= FILLED_TO) {
     c.save(); c.strokeStyle = hexA("#5fb3dc", 0.9); c.lineWidth = lw(2); c.setLineDash([10, 7]);
-    c.beginPath(); c.moveTo(wx0, Y(740)); c.lineTo(wx1, Y(740)); c.stroke(); c.restore();
+    c.beginPath(); c.moveTo(wx0, Y(FILLED_TO)); c.lineTo(wx1, Y(FILLED_TO)); c.stroke(); c.restore();
   }
   TIME_STEPS.forEach(st => {
     const y = Y(st.from); if (y <= 0 || y >= WORLD_H) return;
@@ -495,7 +498,7 @@ function render(c, v) {
     c.globalAlpha = aLine(n);
     c.strokeStyle = col; c.lineWidth = lw(3.2);
     const cutHere = S.CUT && !(n.endsAt != null && n.endsAt >= UNTIL);
-    const endY = cutHere ? null : n.endsAt != null ? Y(n.endsAt) : (n.livesOn ? 0 : null);
+    const endY = cutHere ? null : n.endsAt != null ? Y(n.endsAt) : (n.livesOn ? (UNTIL < FILLED_TO ? Y(FILLED_TO) : 0) : null);
     if (cutHere) { if (n.stopY != null) { c.beginPath(); c.moveTo(n.x, Y(n.start)); c.lineTo(n.x, n.stopY); c.stroke(); } }
     else if (endY != null) {
       /* the group's own line runs on to where it dies out (or past the top), fading as it declines */
@@ -682,13 +685,16 @@ function render(c, v) {
     if (below && !clash(y + 18 + shift)) { const s = below.name.toUpperCase() + "  \u2193"; c.textBaseline = "top";
       c.strokeText(s, nameX, y + 4 + shift); c.fillStyle = below.text; c.fillText(s, nameX, y + 4 + shift); }
   });
-  if (UNTIL === 740) {
-    const y = sy(740);
-    if (y > 30 && y < H) {
-      c.font = `600 ${v.narrow ? 11 : 12}px ${FONT}`; c.textBaseline = "bottom";
-      const txt = v.narrow ? "740 million years ago: the Plethorian Explosion" : "740 million years ago: the Plethorian Explosion. The tree continues in the Multagene.";
-      c.lineWidth = 4; c.strokeStyle = BG; c.strokeText(txt, nameX, y - 5);
-      c.fillStyle = "#3b88b3"; c.fillText(txt, nameX, y - 5);
+  if (UNTIL <= FILLED_TO) {
+    /* the Plethorian Explosion: named on the right, just above its dashed line (the eon and period names sit on the left) */
+    const y = sy(FILLED_TO);
+    if (y > 30 && y < H && !v.narrow) {   /* phones: the eon and period names already mark the line, and there is no room */
+      c.font = `600 12px ${FONT}`; c.textBaseline = "bottom"; c.textAlign = "right";
+      const txt = "740 million years ago: the Plethorian Explosion";
+      const xr = W - (v.exporting ? 16 : 70);
+      c.lineWidth = 4; c.strokeStyle = BG; c.strokeText(txt, xr, y - 5);
+      c.fillStyle = "#3b88b3"; c.fillText(txt, xr, y - 5);
+      c.textAlign = "left";
     }
   }
   TIME_STEPS.forEach(st => {
