@@ -166,6 +166,8 @@ const GROUPS = [
     species: "Rhabdopagis dolosa", note: "Astromerans built in sixes, with cells that spin sticky webs." },
   { name: "Eretophora", livesOn: true,   rank: "Clade",   domain: "Omnisedia", meaning: "Oar bearers", start: 770, parent: "Astromera", side: "right", col: 10.6,
     species: "Eretodiscus aurantius", note: "Astromerans built in fours, with four rows of beating cilia." },
+  { name: "Eretonectia", livesOn: true,  rank: "Clade",   domain: "Omnisedia", meaning: "Oar swimmers", start: 738, parent: "Eretophora", side: "right", col: 10.6,
+    species: "Eretopithos tubicen", note: "Oar bearers whose comb rows of fused cilia lift them off the seafloor. The first free-swimming Xenotherians." },
   { name: "Spiramorpha", species: "Spirifauces umbrina", extant: true, branchAt: 802, rank: "Clade", domain: "Omnisedia", meaning: "Spiral-bodies", start: 790, parent: "Tychovora", side: "right", col: 6,
     note: "Tychovorans whose bodies grow in a spiral." },
   { name: "Plotospira", livesOn: true, rank: "Clade", domain: "Omnisedia", meaning: "Floating spirals", start: 780, parent: "Spiramorpha", side: "right", col: 6.55,
@@ -255,7 +257,7 @@ const PERIODS = [
   { name: "Plethorian Period", start: 740, end: 683, color: "#79c26e", text: "#3f8a3a" }
 ];
 /* the tree's lineages are filled in up to here; above it the time scale runs on, empty, to UNTIL */
-const FILLED_TO = 740;
+const FILLED_TO = 738;
 /* mass extinctions, drawn as dark hatched bands; fade: the band fades out upward (end not set) */
 const EXTINCTIONS = [
   { name: "Late Primomundus Mass Extinction", start: 2690, end: 2640, fade: true },
